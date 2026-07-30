@@ -20,6 +20,30 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 | [`pii-guard/`](pii-guard/) | Find PII/PCI data (card PAN, CVV, income-tax PAN, Aadhaar, account number, IFSC, UPI VPA, passport, DOB, name, email, phone, biometrics) leaking into logs, error trackers, analytics, API responses, URLs, caches, and non-prod — plus plaintext-at-rest and missing masking/tokenisation. Owns the masking/redaction patterns; India-aware value formats. `/pii-guard`. |
 | [`threat-model/`](threat-model/) | Produce a STRIDE threat model for a feature/endpoint/journey — enumerate the data-flow diagram and trust boundaries, derive threats per element, rate them, and map each to a concrete mitigation and the skill that owns the fix. Saves to `docs/threat-models/<feature>.md`. The preventive, design-level counterpart to the detective skills. `/threat-model <feature>`. |
 | [`teachme/`](teachme/) | Teach a concept or skill through Socratic questioning + worked examples (not lectures). Runs a diagnose → worked-example → faded-example → independent-practice → spaced-retrieval loop, calibrated to the learner's level and continued across sessions via a small workspace. `/teachme <topic>`. |
+| [`ui-craft/`](ui-craft/) | Improve the look, layout, and feel of a frontend — visual hierarchy, spacing, type, colour and theming, responsive behaviour, accessibility, motion, and the AI-design tells that make a page look like every other generated page. Needs no design system or product brief to start, and sizes the pass to the project, from a kata to a SaaS. `/ui-craft [quick\|pass\|audit\|slop\|tokens] [path]`. |
+
+#### `ui-craft` — the relaxed design pass
+
+`ui-craft` is deliberately the informal one. It reads whatever visual truth already exists (tokens,
+theme file, Tailwind config, the CSS that is there) and inherits any rule the project states in its
+own `CLAUDE.md`, but it never requires a `PRODUCT.md`, a `DESIGN.md`, or a committed visual world
+before it will help. Same report-by-default contract as the security skills: it says what it would
+change and changes nothing until you ask.
+
+Five sizes of pass, because a kata and a dashboard do not want the same answer:
+
+```
+/ui-craft quick [path]     3-5 concrete changes, priority order, no ceremony
+/ui-craft [path]           the default pass: walk the checklist, report what matters
+/ui-craft audit [path]     a finding per issue with location, cost, and fix
+/ui-craft slop [path]      only the AI-tells pass: does this look generic?
+/ui-craft tokens [path]    collect scattered literals into a small token set
+/ui-craft <anything> --fix apply the changes
+```
+
+Depth lives in `ui-craft/references/`: `checklist.md` (the eight passes and what "good" means for
+each), `slop.md` (the generic-page tells and what to do instead), and `tokens.md` (extracting a
+minimal system after the fact, including two themes with `light-dark()`).
 
 #### Using `owasp` — scan vs. fix
 
