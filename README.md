@@ -19,6 +19,7 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 | [`regtech/`](regtech/) | Map code & data flows against PCI-DSS/GDPR/SOC2 (global) and RBI/DPDP/NPCI/SEBI/Account Aggregator (India): data residency, consent, retention/erasure, encryption, PII inventory, access accountability. Orchestrates `owasp`/`audit-trail`/`money-safety` for security & logging controls. `/regtech`. |
 | [`pii-guard/`](pii-guard/) | Find PII/PCI data (card PAN, CVV, income-tax PAN, Aadhaar, account number, IFSC, UPI VPA, passport, DOB, name, email, phone, biometrics) leaking into logs, error trackers, analytics, API responses, URLs, caches, and non-prod — plus plaintext-at-rest and missing masking/tokenisation. Owns the masking/redaction patterns; India-aware value formats. `/pii-guard`. |
 | [`threat-model/`](threat-model/) | Produce a STRIDE threat model for a feature/endpoint/journey — enumerate the data-flow diagram and trust boundaries, derive threats per element, rate them, and map each to a concrete mitigation and the skill that owns the fix. Saves to `docs/threat-models/<feature>.md`. The preventive, design-level counterpart to the detective skills. `/threat-model <feature>`. |
+| [`sec-sweep/`](sec-sweep/) | Run a **full security pass** by orchestrating the detective skills, then add the four stages none of them have: adversarially verify each finding to kill false positives, deduplicate across skills, diff against an accepted baseline, and emit one ranked report plus **SARIF 2.1.0** for CI. Also grades already-applied fixes against security gates. `/sec-sweep`. |
 | [`teachme/`](teachme/) | Teach a concept or skill through Socratic questioning + worked examples (not lectures). Runs a diagnose → worked-example → faded-example → independent-practice → spaced-retrieval loop, calibrated to the learner's level and continued across sessions via a small workspace. `/teachme <topic>`. |
 | [`ui-craft/`](ui-craft/) | Improve the look, layout, and feel of a frontend — visual hierarchy, spacing, type, colour and theming, responsive behaviour, accessibility, motion, and the AI-design tells that make a page look like every other generated page. Needs no design system or product brief to start, and sizes the pass to the project, from a kata to a SaaS. `/ui-craft [quick\|pass\|audit\|slop\|tokens] [path]`. |
 
@@ -85,11 +86,67 @@ scanning for and fixing instances, it produces a STRIDE threat-model *document* 
 each threat to the detective skill that owns the fix. Use it at design time; use the others to find
 and fix.
 
+#### `sec-sweep` — the layer above the detective skills
+
+Running six security skills over one repo gives you six reports, overlapping findings, no way to tell
+a new issue from one accepted six months ago, and enough false positives that the whole thing gets
+skimmed once and ignored. [`sec-sweep`](sec-sweep/) is the pipeline that fixes that. It **detects
+nothing itself** — it sequences the skills that do, then adds the four stages none of them have:
+
+- **Adversarial verification.** A separate pass with the burden of proof inverted: try to *refute*
+  each finding. Three lenses — is it actually reachable from attacker-controlled input, is there a
+  compensating control the grep could not see (global middleware, a framework default, a validation
+  pipe), what concretely does an attacker send and get. If reachability can't be established the
+  verdict is **refuted, not "plausible"** — which is what makes the pass reduce noise instead of
+  relabelling it. Refuted findings are dropped from the report but always listed in an appendix with
+  the reason, so a wrongly-refuted critical stays findable.
+- **Cross-skill dedup.** A PAN in a log line is a `pii-guard`, `audit-trail`, *and* `regtech` finding.
+  One survives with the owning skill's fix; the others fold in as annotations that keep their
+  framework citations. With an explicit list of pairs that must **never** be merged — a missing authz
+  check and a missing audit record on one endpoint are two findings with two different fixes.
+- **A findings baseline.** Stable fingerprints derived from the rule, file, and normalised source-line
+  text — never the line number — so a finding keeps its identity when code moves above it. Re-scans
+  split into NEW / KNOWN / FIXED, and the script exits `1` on anything new.
+- **SARIF 2.1.0 output.** Deterministic, emitted by POSIX `awk` with no `jq`, no Python, and no model
+  in the loop. Feeds `github/codeql-action/upload-sarif`, GitLab, or an IDE problem pane.
+
+```
+/sec-sweep                     Full pass: threat-model → skills → dedup → verify → report
+/sec-sweep --diff              Changed files only (PR use)
+/sec-sweep --quick             Skip threat-model + verification — fast gate, unverified by definition
+/sec-sweep --verify            Re-run only the refute pass over existing findings
+/sec-sweep --sarif             Emit SARIF 2.1.0
+/sec-sweep --baseline-update   Accept current findings as the baseline
+/sec-sweep --validate          Grade already-applied fixes against five security gates
+```
+
+`--validate` exists because **a disappeared grep signature is not a validated fix** — the sibling
+skills re-scan after `--fix` and confirm the pattern is gone, which a fix can satisfy without being
+one. It grades each fix from two lenses (security architect, penetration tester) against five gates,
+and the one that catches the most is a dangerous call moved behind a wrapper so the scanner stops
+matching while the data flow is unchanged. A fix that fails a gate leaves its finding **open**.
+
+Unlike its siblings, `sec-sweep` has no `scan.sh` — it has `fingerprint.sh`, `baseline.sh`, and
+`sarif.sh` instead, because its deterministic half is about findings, not about code. `--fix`
+delegates to the owning skill rather than reimplementing the remediation, and only `confirmed`
+findings are eligible.
+
+The design borrows four ideas from Visa's
+[vulnerability agentic harness](https://github.com/visa/visa-vulnerability-agentic-harness) — verify,
+dedup, SARIF, grade-the-fix — without its Python runtime, API credentials, or per-run token cost. See
+[`docs/reference.txt`](docs/reference.txt) for that and every other external source this repo cites.
+
 ### Command-based projects
 
 | Project | What it does |
 |---------|--------------|
 | [`code-to-docs/`](code-to-docs/) | Transform a codebase into a structured, multi-page interactive course. Distributed as Claude Code slash commands under `code-to-docs/.claude/commands/` (`/code-to-docs`), not as a `SKILL.md` skill — `install.sh` skips it. Originally [algorisys-oss/code-to-docs](https://github.com/algorisys-oss/code-to-docs). |
+
+### Docs
+
+| File | What it is |
+|------|------------|
+| [`docs/reference.txt`](docs/reference.txt) | Every external standard, tool, framework, and prior-art project these skills cite, with a canonical link — OWASP, CWE, STRIDE, SARIF/CVSS, PCI-DSS/GDPR/SOC2, RBI/DPDP/NPCI/SEBI/AA, the optional ecosystem auditors, and the frameworks named in fix guidance. Nothing in it is a runtime dependency. |
 
 ## Install
 

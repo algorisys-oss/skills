@@ -1,0 +1,282 @@
+================================================================================
+REFERENCES
+Algorisys Claude Skills — https://github.com/algorisys-oss/skills
+================================================================================
+
+Every external standard, tool, framework, and prior-art project referred to
+anywhere in this repository's skills and documentation, with a canonical link.
+
+Skills in this repo are self-contained: nothing here is fetched at runtime and
+no skill requires network access. These links exist so a reader can check a
+claim, and so a maintainer knows what to re-read when a standard is revised.
+
+Last reviewed: 2026-07-31
+
+
+--------------------------------------------------------------------------------
+1. PRIOR ART — projects whose ideas informed these skills
+--------------------------------------------------------------------------------
+
+Visa Vulnerability Agentic Harness (VVAH)
+  https://github.com/visa/visa-vulnerability-agentic-harness
+  Visa's open-source multi-stage agentic pipeline for vulnerability discovery,
+  remediation, and validation. Not a dependency and not vendored — the
+  `sec-sweep` skill independently implements four ideas demonstrated there:
+  adversarial verification of findings before reporting, semantic dedup across
+  analysis lenses, SARIF emission, and an agentic panel that grades fixes
+  rather than trusting that a scanner signature disappeared.
+  Referred to in: sec-sweep/SKILL.md, sec-sweep/references/verify.md,
+                  sec-sweep/references/validate.md
+
+Anthropic "Project Glasswing"
+  https://www.anthropic.com/research
+  The frontier-model security research VVAH cites as its own basis. Context
+  only; nothing in this repo derives from it directly.
+
+codebase-to-course
+  https://github.com/zarazhangrui/codebase-to-course
+  Upstream inspiration for code-to-docs/.
+  Referred to in: code-to-docs/
+
+
+--------------------------------------------------------------------------------
+2. SECURITY STANDARDS AND TAXONOMIES
+--------------------------------------------------------------------------------
+
+OWASP Top 10 (2021)
+  https://owasp.org/Top10/
+  The A01–A10 category set. The `owasp` skill's catalog extends this with ten
+  further categories; the numbering A01..A10 is OWASP's, categories 11–20 are
+  this repo's own.
+  Referred to in: owasp/references/catalog.md, owasp/SKILL.md, sec-sweep/
+
+OWASP Application Security Verification Standard (ASVS)
+  https://owasp.org/www-project-application-security-verification-standard/
+  Verification-requirement depth behind several owasp/ checks.
+
+OWASP Top 10 for Large Language Model Applications
+  https://owasp.org/www-project-top-10-for-large-language-model-applications/
+  Basis for the prompt-injection / insecure-output-handling / PII-to-LLM checks.
+  Referred to in: owasp/references/domain-kyc-aiml.md
+
+OWASP Cheat Sheet Series
+  https://cheatsheetseries.owasp.org/
+  Source for many per-language fix patterns (SQL injection prevention, XSS
+  prevention, path traversal, deserialization, CSRF).
+  Referred to in: owasp/references/*.md
+
+CWE — Common Weakness Enumeration (MITRE)
+  https://cwe.mitre.org/
+  CWE ids populate column 5 of sec-sweep's findings.tsv and become SARIF rule
+  tags (external/cwe/cwe-NNN).
+  Referred to in: sec-sweep/references/findings.md
+  Commonly used ids in this repo:
+    CWE-89   SQL injection                  https://cwe.mitre.org/data/definitions/89.html
+    CWE-79   Cross-site scripting           https://cwe.mitre.org/data/definitions/79.html
+    CWE-22   Path traversal                 https://cwe.mitre.org/data/definitions/22.html
+    CWE-918  Server-side request forgery    https://cwe.mitre.org/data/definitions/918.html
+    CWE-502  Deserialization of untrusted   https://cwe.mitre.org/data/definitions/502.html
+    CWE-532  Sensitive info in log file     https://cwe.mitre.org/data/definitions/532.html
+    CWE-639  Authorization bypass / IDOR    https://cwe.mitre.org/data/definitions/639.html
+    CWE-362  Race condition                 https://cwe.mitre.org/data/definitions/362.html
+    CWE-942  Overly permissive CORS         https://cwe.mitre.org/data/definitions/942.html
+    CWE-1088 Synchronous access w/o timeout https://cwe.mitre.org/data/definitions/1088.html
+
+STRIDE threat-modelling methodology
+  https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats
+  Spoofing / Tampering / Repudiation / Information disclosure / Denial of
+  service / Elevation of privilege. The frame for the `threat-model` skill.
+  Referred to in: threat-model/references/stride.md
+
+Data Flow Diagrams / Microsoft Threat Modeling Tool
+  https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool
+  DFD element vocabulary (external entity, process, data store, data flow,
+  trust boundary) used by threat-model/references/dfd.md
+
+CVSS v3.1 specification (FIRST)
+  https://www.first.org/cvss/v3-1/specification-document
+  Source of the 0.0–10.0 scale that SARIF's `security-severity` property uses
+  and that sec-sweep/scripts/sarif.sh maps severities onto.
+
+SARIF 2.1.0 — Static Analysis Results Interchange Format (OASIS)
+  https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+  The output format emitted by sec-sweep/scripts/sarif.sh.
+  JSON schema:  https://json.schemastore.org/sarif-2.1.0.json
+  Referred to in: sec-sweep/references/findings.md, sec-sweep/scripts/sarif.sh
+
+GitHub code scanning — SARIF support
+  https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning
+  Documents `properties."security-severity"` and `partialFingerprints`, both of
+  which sarif.sh emits deliberately.
+
+github/codeql-action/upload-sarif
+  https://github.com/github/codeql-action/tree/main/upload-sarif
+  The CI action that consumes sec-sweep's SARIF output.
+
+
+--------------------------------------------------------------------------------
+3. REGULATORY FRAMEWORKS
+--------------------------------------------------------------------------------
+
+Global
+  PCI DSS v4.0 (PCI Security Standards Council)
+    https://www.pcisecuritystandards.org/document_library/
+    Req. 3 (stored account data), Req. 4 (transmission), Req. 10 (logging).
+    Referred to in: regtech/references/frameworks/global.md, audit-trail/
+
+  GDPR — Regulation (EU) 2016/679
+    https://eur-lex.europa.eu/eli/reg/2016/679/oj
+    Lawful basis, purpose limitation, erasure, transfer.
+
+  SOC 2 / AICPA Trust Services Criteria
+    https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
+    Referred to in: regtech/references/frameworks/global.md
+
+  ISO/IEC 27001
+    https://www.iso.org/standard/27001
+    Referenced as context for control framing.
+
+India
+  Digital Personal Data Protection Act, 2023 (DPDP)
+    https://www.meity.gov.in/data-protection-framework
+    Consent, purpose limitation, erasure, breach notification.
+    Referred to in: regtech/references/frameworks/india.md, pii-guard/
+
+  Reserve Bank of India — Storage of Payment System Data (localisation)
+    https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11244
+    The payment-data residency obligation regtech checks for.
+
+  RBI Master Direction on Digital Payment Security Controls
+    https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx
+    Security baseline, audit trails of access to critical systems.
+
+  RBI Master Direction — KYC
+    https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx
+    Video-KYC and CDD requirements behind owasp/references/domain-kyc-aiml.md
+
+  NPCI — UPI circulars and procedural guidelines
+    https://www.npci.org.in/what-we-do/upi/circular
+    Referred to in: regtech/references/frameworks/india.md, resilience/
+
+  SEBI — cyber security and cyber resilience framework
+    https://www.sebi.gov.in/legal/circulars
+    Referred to in: regtech/references/frameworks/india.md
+
+  Account Aggregator framework (RBI / Sahamati)
+    https://sahamati.org.in/
+    https://api.rebit.org.in/
+    Consent-artefact and data-flow rules.
+    Referred to in: regtech/references/frameworks/india.md
+
+  UIDAI — Aadhaar Act and authentication regulations
+    https://uidai.gov.in/en/about-uidai/legal-framework.html
+    Aadhaar handling, masking, and storage prohibitions.
+    Referred to in: pii-guard/references/patterns.md
+
+
+--------------------------------------------------------------------------------
+4. SCANNERS AND AUDITORS INVOKED BY THESE SKILLS
+--------------------------------------------------------------------------------
+
+These are called by name in skill workflows. They are optional — every skill
+degrades gracefully when one is absent, and reports that it was skipped.
+
+ripgrep (rg)
+  https://github.com/BurntSushi/ripgrep
+  Preferred engine for every scripts/scan.sh; falls back to POSIX grep.
+
+npm audit          https://docs.npmjs.com/cli/commands/npm-audit
+pnpm audit         https://pnpm.io/cli/audit
+yarn npm audit     https://yarnpkg.com/cli/npm/audit
+pip-audit          https://github.com/pypa/pip-audit
+safety             https://github.com/pyupio/safety
+govulncheck        https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck
+gosec              https://github.com/securego/gosec
+mix deps.audit     https://github.com/mirego/mix_audit
+mix hex.audit      https://hexdocs.pm/hex/Mix.Tasks.Hex.Audit.html
+sobelow            https://github.com/nccgroup/sobelow
+  Referred to in: owasp/SKILL.md step 3 (A06 vulnerable components)
+
+
+--------------------------------------------------------------------------------
+5. FRAMEWORKS AND LIBRARIES NAMED IN FIX GUIDANCE
+--------------------------------------------------------------------------------
+
+Named in per-language reference tables as the safe API to prefer, or as a
+framework default that a verification pass must account for.
+
+JavaScript / TypeScript
+  Express            https://expressjs.com/
+  NestJS             https://docs.nestjs.com/            (ValidationPipe, Guards)
+  React              https://react.dev/                  (auto-escaping; dangerouslySetInnerHTML)
+  React Router       https://reactrouter.com/
+  SolidJS            https://www.solidjs.com/
+  SolidStart         https://start.solidjs.com/          ("use server" boundaries)
+  Zod                https://zod.dev/                    (runtime validation vs TS type erasure)
+  DOMPurify          https://github.com/cure53/DOMPurify (HTML sanitisation)
+  helmet             https://helmetjs.github.io/         (security headers)
+
+Python
+  Django             https://docs.djangoproject.com/en/stable/topics/security/
+  FastAPI            https://fastapi.tiangolo.com/
+  Flask              https://flask.palletsprojects.com/
+  Pydantic           https://docs.pydantic.dev/
+
+Elixir
+  Phoenix            https://hexdocs.pm/phoenix/         (protect_from_forgery, pipelines)
+  Ecto               https://hexdocs.pm/ecto/            (parameterised by default; fragment/1 is not)
+
+Go
+  net/http           https://pkg.go.dev/net/http
+  html/template      https://pkg.go.dev/html/template    (auto-escaping — text/template is not)
+  gin                https://gin-gonic.com/
+  gorm               https://gorm.io/
+
+Cryptography
+  bcrypt             https://en.wikipedia.org/wiki/Bcrypt
+  Argon2 (RFC 9106)  https://www.rfc-editor.org/rfc/rfc9106.html
+  OWASP Password Storage Cheat Sheet
+    https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+
+--------------------------------------------------------------------------------
+6. CLAUDE CODE / AGENT PLATFORM
+--------------------------------------------------------------------------------
+
+Claude Code
+  https://claude.com/claude-code
+Claude Code documentation
+  https://docs.claude.com/en/docs/claude-code/overview
+Agent Skills — authoring and progressive disclosure
+  https://docs.claude.com/en/docs/claude-code/skills
+  The SKILL.md frontmatter contract and the name/description → body →
+  references/ → scripts/ loading model this repo's authoring conventions follow.
+Model Context Protocol (MCP)
+  https://modelcontextprotocol.io/
+AGENTS.md convention (cross-tool agent instructions)
+  https://agents.md/
+  Used by the README's guidance for Antigravity / Windsurf / Copilot.
+
+Other agentic editors named in the README's portability section:
+  Cursor              https://cursor.com/
+  Google Antigravity  https://antigravity.google/
+  Windsurf            https://windsurf.com/
+  GitHub Copilot      https://github.com/features/copilot
+
+
+--------------------------------------------------------------------------------
+7. NOTES
+--------------------------------------------------------------------------------
+
+- Nothing in this list is a runtime dependency. The skills are Markdown plus
+  POSIX shell; the only binaries any of them prefer are ripgrep (with a grep
+  fallback) and the optional ecosystem auditors in section 4.
+
+- Regulatory links point at the issuing authority rather than a summary,
+  because summaries go stale and these obligations change. `regtech` states in
+  its own boundaries that it is not legal advice; that applies to this list too.
+
+- URLs were last checked on the review date at the top of this file. When a
+  standard is revised (a new OWASP Top 10, a PCI DSS point release, a DPDP
+  rules notification), update the citing skill's references/ first and this
+  file second.
