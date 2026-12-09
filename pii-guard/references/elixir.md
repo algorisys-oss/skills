@@ -35,7 +35,7 @@ Format: **what to look for → why → fix**.
 ## P-REST At rest
 - **Look for:** a `:cvv`/`:pin` Ecto field (Tier 0); Tier-1 fields plaintext.
 - **Fix:** remove CVV; tokenise; `Cloak.Ecto` field encryption with a KMS-managed key for Tier 1 —
-  crypto detail → `owasp` A02.
+  crypto detail → `owasp` A04.
 
 ## P-3P Analytics & third parties
 - **Look for:** PII in analytics/external request bodies.

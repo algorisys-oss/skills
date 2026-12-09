@@ -36,7 +36,7 @@ Django/DRF, Flask, FastAPI; `logging`/`structlog`; DRF/Pydantic serialisers; Sen
 ## P-REST At rest
 - **Look for:** a `cvv`/`pin` model field (Tier 0); Tier-1 fields stored plaintext.
 - **Fix:** remove CVV; tokenise card data; field-level encryption (`django-fernet-fields`/app-layer
-  with a KMS key) for Tier 1 — crypto detail → `owasp` A02.
+  with a KMS key) for Tier 1 — crypto detail → `owasp` A04.
 
 ## P-3P Analytics & third parties
 - **Look for:** `analytics.track(... email ...)`, PII to Segment/GA/external APIs.

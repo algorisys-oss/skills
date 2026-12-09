@@ -35,7 +35,7 @@ Sentry. Triage each `scan.sh` hit here. Format: **what to look for → why → f
 - **Look for:** Tier-0 fields persisted (`cvv` column/schema field); Tier-1 stored plaintext (no
   encryption/tokenisation).
 - **Fix:** drop CVV entirely; tokenise card data via the gateway; field-level encrypt Tier-1 with a
-  KMS key (crypto detail → `owasp` A02).
+  KMS key (crypto detail → `owasp` A04).
 
 ## P-3P Analytics & third parties
 - **Look for:** `analytics.identify/track(... email/phone ...)`, PII in Segment/GA/Mixpanel/FB calls,

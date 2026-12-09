@@ -1,17 +1,18 @@
 ---
 name: owasp
-description: Identify, explain, and (on request) fix OWASP-class security vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, and Go code. Use when the user asks to "run owasp", "security scan", "check for vulnerabilities", "OWASP review", "find security issues", "audit this for security", or invokes /owasp. Covers the OWASP Top 10 (2021) plus 10 extended categories (CSRF, XSS, mass assignment, path traversal, insecure upload, open redirect, deserialization, secrets, race conditions, AI/ML risks) with onboarding/KYC/backoffice domain checks.
+description: Identify, explain, and (on request) fix OWASP-class security vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, Go, and Rust code. Use when the user asks to "run owasp", "security scan", "check for vulnerabilities", "OWASP review", "find security issues", "audit this for security", or invokes /owasp. Covers the OWASP Top 10:2025 (incl. A03 software supply chain and A10 mishandling of exceptional conditions) plus 10 extended categories (CSRF, XSS, mass assignment, path traversal, insecure upload, open redirect, deserialization, secrets, race conditions, AI/ML risks) with onboarding/KYC/backoffice domain checks.
 user-invocable: true
 ---
 
 # owasp
 
-Find OWASP-class vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, and Go code,
+Find OWASP-class vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, Go, and Rust code,
 explain each in context, and apply fixes when asked. Built for onboarding journeys, video-KYC,
 workflow/rules backoffice systems, and internal/external AI-ML integrations.
 
-The category list (Top 10 + 10 extended = "Top 20") lives in `references/catalog.md`. Per-language
-dangerous-API → fix tables live in `references/{nodejs,typescript,react,solidjs,python,elixir,golang}.md`. Domain-specific
+The category list (OWASP Top 10:2025 + 10 extended = "Top 20") lives in `references/catalog.md`,
+with a 2021→2025 ID mapping table. Always report 2025 IDs; translate 2021 IDs found in old reports. Per-language
+dangerous-API → fix tables live in `references/{nodejs,typescript,react,solidjs,python,elixir,golang,rust}.md`. Domain-specific
 checks (KYC, video upload, workflow races, LLM/prompt-injection) live in `references/domain-kyc-aiml.md`.
 
 ## Default behavior
@@ -38,10 +39,10 @@ categories and files to weight.
 ## Workflow
 
 ### 1. Detect languages & frameworks
-Identify which of Node.js/TypeScript, React/frontend, SolidJS, Python, Elixir, Go are present
+Identify which of Node.js/TypeScript, React/frontend, SolidJS, Python, Elixir, Go, Rust are present
 (manifests: `package.json` — incl. `typescript`, `react`/`react-router`, `solid-js`/`@solidjs/*`/
-`@solidjs/start`, `@nestjs/*` deps, `requirements.txt`/`pyproject.toml`, `mix.exs`, `go.mod`; file
-extensions; frameworks like Express/NestJS/Django/FastAPI/Phoenix/Flask/gin/SolidStart). Load only
+`@solidjs/start`, `@nestjs/*` deps, `requirements.txt`/`pyproject.toml`, `mix.exs`, `go.mod`, `Cargo.toml`; file
+extensions; frameworks like Express/NestJS/Django/FastAPI/Phoenix/Flask/gin/SolidStart/axum/actix-web). Load only
 the relevant `references/*.md` to save context — and for any `.ts`/`.tsx` codebase also load
 `references/typescript.md` (the type-erasure / validation pitfalls).
 
@@ -52,20 +53,25 @@ low-precision** — a triage list, not a verdict.
 ```sh
 scripts/scan.sh [PATH]        # default scope = path arg or "."
 scripts/scan.sh --diff        # changed files only
-scripts/scan.sh PATH --lang node|typescript|react|solidjs|python|elixir|go   # restrict language
+scripts/scan.sh PATH --lang node|typescript|react|solidjs|python|elixir|go|rust|supply   # restrict
 ```
 
 Output is `CATEGORY \t file:line \t matched text`. It prefers `ripgrep` and falls back to `grep`.
 The scanner is a starting point — also reason about categories it cannot grep (access control,
 insecure design, race conditions, business logic; see step 4).
 
-### 3. Run ecosystem auditors for A06 (dependencies)
+### 3. Run ecosystem auditors and read the build chain for A03 (software supply chain)
 These find vulnerable-component issues the grep cannot. Run those that apply, report
 high/critical with fix versions:
 - Node: `npm audit --omit=dev` (or `pnpm audit` / `yarn npm audit`)
 - Python: `pip-audit` or `safety check`
 - Elixir: `mix deps.audit` and `mix hex.audit`
 - Go: `govulncheck ./...` (official, call-graph aware) and `gosec ./...` (SAST)
+- Rust: `cargo audit` (RustSec) and `cargo deny check` (advisories, licenses, bans, sources);
+  `cargo geiger` to size the `unsafe` surface; `cargo clippy` with the lints in `references/rust.md`
+- Supply chain is more than CVEs. The scanner's `A03-*` rules flag unpinned CI actions,
+  `pull_request_target`, `curl | sh`, `npm install` in CI, install scripts, git/URL dependencies, disabled
+  checksum DBs and missing lockfiles. Read `.github/workflows/*`, Dockerfiles and manifests directly too.
 - Phoenix bonus: `mix sobelow` (Phoenix-aware SAST) — cross-check its hits against `references/elixir.md`
 
 ### 4. Triage every candidate in context
@@ -74,7 +80,11 @@ entry for the fix pattern. Discard false positives (e.g. a parameterized query t
 contained a `+`). Then add the findings grep cannot reach by reasoning about:
 - **A01 Broken access control / IDOR** — every endpoint taking a record id: is there an
   ownership/tenant check? (Highest-yield review for backoffice — see `domain-kyc-aiml.md`.)
-- **A04 Insecure design** — missing rate limiting / idempotency on login/OTP/KYC/payment.
+- **A06 Insecure design** — missing rate limiting / idempotency on login/OTP/KYC/payment.
+- **A10 Mishandling of exceptional conditions** — does any auth/authz/policy check **fail open** when it
+  throws or times out? Are errors swallowed (empty catch, bare `except`, `_ = err`, `let _ =`)? Can
+  untrusted input trigger a panic/unhandled rejection that kills a worker? Do error responses leak
+  internals? Are multi-step writes transactional?
 - **Category 19 Race conditions** — concurrent state transitions in workflow/onboarding.
 - **Category 20 AI/ML** — prompt injection, insecure model-output handling, PII to external LLMs.
 - **Category 15 Upload / video KYC** — content validation, storage, access control on media.
@@ -87,7 +97,7 @@ Group by severity (Critical → High → Medium → Low/Info; see `references/ca
 For each finding give:
 
 - **Severity** and **confidence** (heuristic hit needing confirmation vs. confirmed).
-- **OWASP category** (e.g. `A03 Injection — SQL`, `Cat 14 Path traversal`).
+- **OWASP category** (e.g. `A05 Injection — SQL`, `Cat 14 Path traversal`).
 - **Location** — `file:line` as a clickable link.
 - **What & why** — one or two sentences on the risk in *this* code.
 - **Fix** — concrete remediation (code snippet from the language reference, adapted).
@@ -118,6 +128,7 @@ Apply the smallest correct fix per the language reference, preferring framework-
 ## Resources
 
 - `references/catalog.md` — the Top 20 categories, descriptions, severity rubric.
+- `references/rust.md` — Rust (panics, overflow, `Path::join`, `unsafe`, `build.rs`, cargo-deny).
 - `references/nodejs.md` · `references/typescript.md` · `references/react.md` · `references/solidjs.md`
   · `references/python.md` · `references/elixir.md` · `references/golang.md` — per-language signatures
   and fixes. (`typescript.md` = the runtime-validation/type-erasure pitfalls layered on the others.)

@@ -69,7 +69,7 @@ record's hash to the previous one (or use a signed/WORM store) so tampering is d
 Audit records or logs containing raw passwords/PINs, OTPs, full PAN/card numbers, CVV, Aadhaar,
 full account numbers, or session tokens. The trail itself becomes a data-exposure liability.
 **Fix:** mask (`XXXX…1234`), tokenise, or omit; never log credentials/CVV/OTP at all.
-**Severity: High** (overlaps `owasp` A02/A09 and `regtech`).
+**Severity: High** (overlaps `owasp` A04/A09 and `regtech`).
 
 ### AU12 — Unreliable / lossy audit write
 The audit write is fire-and-forget (async with no delivery guarantee), happens outside the

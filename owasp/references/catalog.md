@@ -1,70 +1,111 @@
 # OWASP Top 20 Catalog
 
-The standard is the **OWASP Top 10 (2021)**. This skill extends it with 10 high-frequency
-categories that recur in onboarding/KYC/backoffice/workflow systems, for a margin of safety
-("Top 20"). Categories 11-20 are not official OWASP rankings; several overlap with the Top 10
+The standard is the **OWASP Top 10:2025** (https://owasp.org/Top10/2025/). This skill extends it with
+10 high-frequency categories that recur in onboarding/KYC/backoffice/workflow systems, for a margin of
+safety ("Top 20"). Categories 11-20 are not official OWASP rankings; several overlap with the Top 10
 but are called out separately because they have distinct detection signatures and fixes.
 
 Each entry: **ID — Name** · what it is · why it matters here · severity baseline.
 
-## OWASP Top 10 (2021)
+## Mapping from the 2021 edition
 
-### A01 — Broken Access Control
-Users acting outside intended permissions: IDOR (object IDs in URLs with no ownership check),
-missing function-level authz, path traversal, forced browsing, JWT/role tampering. Most common
-real-world breach class. In backoffice/workflow systems, check every state transition and record
-fetch enforces tenant + role + ownership, not just authentication. **Severity: High–Critical.**
+Older reports, tickets and tools still use 2021 IDs. Translate them; do not mix editions in one report.
 
-### A02 — Cryptographic Failures
-Sensitive data exposed through weak or missing crypto: plaintext PII/KYC data, MD5/SHA1 for
-passwords, ECB mode, hardcoded keys/IVs, `Math.random`/`random` for tokens, TLS verification
-disabled, secrets in logs. KYC document and biometric data raise this to top priority. **Severity: High.**
+| 2021 | 2025 | Change |
+|---|---|---|
+| A01 Broken Access Control | **A01** Broken Access Control | Now also absorbs SSRF (A10:2021) |
+| A02 Cryptographic Failures | **A04** Cryptographic Failures | Moved down |
+| A03 Injection (incl. XSS) | **A05** Injection | Moved down |
+| A04 Insecure Design | **A06** Insecure Design | Moved down |
+| A05 Security Misconfiguration | **A02** Security Misconfiguration | Moved up |
+| A06 Vulnerable & Outdated Components | **A03** Software Supply Chain Failures | Expanded to builds, CI and distribution |
+| A07 Identification & Authentication Failures | **A07** Authentication Failures | Renamed |
+| A08 Software & Data Integrity Failures | **A08** Software or Data Integrity Failures | Same place |
+| A09 Security Logging & Monitoring Failures | **A09** Security Logging & Alerting Failures | Renamed: alerting must be actionable |
+| A10 SSRF | **A01** (SSRF sub-class) | Merged |
+| — | **A10** Mishandling of Exceptional Conditions | New |
 
-### A03 — Injection
-Untrusted input reaches an interpreter: SQL/NoSQL injection, OS command injection, LDAP,
-XPath, SSTI (server-side template injection), and XSS (DOM/reflected/stored). The fix is
-almost always the same shape: parameterize / use safe APIs / context-aware output encoding;
-never string-concatenate untrusted data into a query, command, or markup. **Severity: High–Critical.**
+## OWASP Top 10:2025
 
-### A04 — Insecure Design
-Missing or flawed security controls by design, not by bug: no rate limiting on KYC/OTP
-endpoints, no idempotency on financial/onboarding actions, business-logic bypass, missing
-mass-assignment allowlist, trust boundaries crossed without validation. Found by reasoning
-about threat models, not grep. **Severity: Varies, often High.**
+### A01 — Broken Access Control (includes SSRF)
+Users acting outside intended permissions: IDOR / BOLA (object IDs with no ownership check), BFLA
+(missing function-level authz), path traversal, forced browsing, JWT/role tampering. Most common
+real-world breach class. In backoffice/workflow systems, check that every state transition and record
+fetch enforces tenant + role + ownership, not just authentication.
+**SSRF** now lives here: the server fetches a user-controlled URL and reaches internal services or
+cloud metadata (`169.254.169.254`). It is common in webhooks, fetch-by-URL, KYC provider callbacks,
+link previews and LLM agent tools. Fix: allowlist hosts, resolve the name and then block
+private/link-local/loopback IPs (this defeats DNS rebinding), cap or disable redirects.
+Scanner labels: `A01-*`, `A01-SSRF`. **Severity: High–Critical.**
 
-### A05 — Security Misconfiguration
-Insecure defaults left in place: `DEBUG=True` in prod, wildcard CORS, permissive cookies
-(missing `Secure`/`HttpOnly`/`SameSite`), verbose error pages/stack traces, default
-credentials, missing security headers (CSP, HSTS, X-Frame-Options), open cloud buckets,
-directory listing. **Severity: Medium–High.**
+### A02 — Security Misconfiguration
+Insecure defaults left in place: `DEBUG=True` in prod, wildcard CORS with credentials, permissive cookies
+(missing `Secure`/`HttpOnly`/`SameSite`), verbose error pages/stack traces, default credentials, missing
+security headers (CSP, HSTS, X-Frame-Options), open cloud buckets, directory listing, TLS verification
+disabled. **Severity: Medium–High.**
 
-### A06 — Vulnerable and Outdated Components
-Known-vulnerable dependencies. Detected by manifest/lockfile audit, not source grep:
-`npm audit`, `pip-audit`/`safety`, `mix deps.audit`/`mix hex.audit`. Also unmaintained packages
-and pinned-but-old transitive deps. **Severity: Varies by CVE.**
+### A03 — Software Supply Chain Failures
+Compromise anywhere in the dependency, build and distribution chain. This covers known-vulnerable
+dependencies and also: no lockfile or one that is not enforced in CI (`npm install` instead of `npm ci`,
+no `--locked`), typosquatted or freshly published packages, install scripts that run arbitrary code
+(`postinstall`, `build.rs`, `setup.py`), unpinned CI actions (`uses: x@main` instead of a commit SHA),
+pulling from unvetted registries or git URLs, no SBOM/provenance, unsigned artifacts, and over-privileged
+CI tokens. Detected by auditors (`npm audit`, `pip-audit`, `govulncheck`, `cargo audit`/`cargo deny`,
+`mix deps.audit`) **and** by reading manifests and CI config. **Severity: Varies; Critical for a compromised build.**
 
-### A07 — Identification & Authentication Failures
-Weak auth: credential stuffing allowed (no rate limit/lockout), weak password policy, session
-fixation, JWT with `alg:none` or unverified signature, long-lived/non-rotating tokens, tokens
-in localStorage, missing MFA on privileged actions, predictable password reset. **Severity: High.**
+### A04 — Cryptographic Failures
+Sensitive data exposed through weak or missing crypto: plaintext PII/KYC data, MD5/SHA1/fast hashes for
+passwords (use argon2id/bcrypt/scrypt), ECB mode, hardcoded keys/IVs, non-CSPRNG randomness for
+tokens (`Math.random`, Python `random`, Go `math/rand`, Rust `rand::thread_rng` is fine but a seeded
+`StdRng::seed_from_u64` is not), secrets in logs. KYC document and biometric data raise this to top
+priority. **Severity: High.**
 
-### A08 — Software & Data Integrity Failures
-Trusting data/code without verifying integrity: insecure deserialization (pickle, Java/PHP
-serialize, `node-serialize`, `binary_to_term`, unsafe `yaml.load`), unsigned auto-updates,
-CI/CD pipeline tampering, unvetted CDN scripts without SRI, prototype pollution. **Severity: High–Critical.**
+### A05 — Injection
+Untrusted input reaches an interpreter: SQL/NoSQL injection, OS command injection, LDAP, XPath, SSTI
+(server-side template injection), and XSS (DOM/reflected/stored). The fix is almost always the same
+shape: parameterize, use safe APIs, apply context-aware output encoding. Never string-concatenate
+untrusted data into a query, command or markup. LLM output is untrusted input too (see category 20).
+**Severity: High–Critical.**
 
-### A09 — Security Logging & Monitoring Failures
-Inability to detect/respond to breaches: no audit log on auth and privileged actions, logging
-secrets/PII in plaintext, no alerting, logs not tamper-evident. For KYC/backoffice, missing
-audit trails are also a compliance failure. **Severity: Medium.**
+### A06 — Insecure Design
+Missing or flawed security controls by design, not by bug: no rate limiting on KYC/OTP endpoints, no
+idempotency on financial/onboarding actions, business-logic bypass, missing mass-assignment allowlist,
+trust boundaries crossed without validation. Found by reasoning about threat models, not by grep.
+**Severity: Varies, often High.**
 
-### A10 — Server-Side Request Forgery (SSRF)
-Server fetches a user-controlled URL, letting an attacker reach internal services/cloud
-metadata (`169.254.169.254`). Common in webhook callbacks, document/image fetch-by-URL, KYC
-provider integrations, link previews. Fix: allowlist hosts, block private/link-local ranges,
-disable redirects, no raw user URL to an HTTP client. **Severity: High.**
+### A07 — Authentication Failures
+Weak auth: credential stuffing allowed (no rate limit/lockout), weak password policy, session fixation,
+JWT with `alg:none` or an unverified signature, long-lived or non-rotating tokens, tokens in localStorage,
+missing MFA on privileged actions, predictable password reset, comparing secrets with a non-constant-time
+`==`. **Severity: High.**
 
-## Extended (11–20) — high-frequency for this stack
+### A08 — Software or Data Integrity Failures
+Trusting data or code without verifying integrity: insecure deserialization (pickle, Java/PHP serialize,
+`node-serialize`, `binary_to_term`, unsafe `yaml.load`, `bincode`/`serde` of untrusted input into types
+with no size limits), unsigned auto-updates, CDN scripts without SRI, prototype pollution, unsigned
+webhooks (no HMAC check). **Severity: High–Critical.**
+
+### A09 — Security Logging & Alerting Failures
+Inability to detect and respond: no audit log on auth and privileged actions, logs that nobody alerts on,
+logging secrets/PII in plaintext, logs that are not tamper-evident, log injection (unescaped newlines from
+user input). For KYC/backoffice, missing audit trails are also a compliance failure. **Severity: Medium.**
+
+### A10 — Mishandling of Exceptional Conditions (new)
+The code does the wrong thing when something unexpected happens. Typical forms:
+- **Failing open:** an auth/authz/policy check that throws or times out and the request proceeds
+  (`catch { return next() }`, `except Exception: pass` around a permission check, a feature-flag service
+  outage that defaults to "allowed").
+- **Swallowed errors:** empty `catch {}`, bare `except: pass`, Go `_ = err` / unchecked `err`, Rust
+  `let _ = fallible()` or `.ok()` that drops a `Result`. State is left half-written.
+- **Crash as DoS:** an attacker-reachable panic/exception kills the worker (`unwrap()` on request data in
+  Rust, unrecovered `panic` in a Go goroutine, unhandled promise rejection in Node).
+- **Leaky errors:** stack traces, SQL text or internal paths returned to the client.
+- **Inconsistent state on partial failure:** a multi-step operation with no transaction or compensation.
+Fix: fail **closed** by default, handle errors at the boundary with one consistent policy, use
+transactions for multi-step writes, return generic errors to clients and detailed ones to logs.
+**Severity: Medium–High; Critical when an auth check fails open.**
+
+## Extended (11–20) — high-frequency for this stack (IDs follow the 2025 edition)
 
 ### 11 — Cross-Site Request Forgery (CSRF)
 State-changing request forged from another origin. Risk wherever cookie-based sessions are used.
@@ -72,7 +113,7 @@ Fix: framework CSRF tokens (Django/Phoenix on by default — do not disable), `S
 re-auth for sensitive actions. Pure token-in-header APIs are lower risk. **Severity: Medium–High.**
 
 ### 12 — Cross-Site Scripting (XSS), frontend-focused
-Subset of A03, but the React/template signatures are distinct enough to track separately:
+Subset of A05 Injection, but the React/template signatures are distinct enough to track separately:
 `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `v-html`, `raw()`/`{:safe}` in EEx,
 `|safe`/`mark_safe` in Jinja/Django, unsanitized `href`/`src` from user input. **Severity: High.**
 

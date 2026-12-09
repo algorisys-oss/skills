@@ -12,7 +12,7 @@ at runtime. So untrusted input typed as a clean shape is still arbitrary data.
 - **Look for:** `const dto = req.body as CreateUserDto`, `req.query.id as string`,
   `JSON.parse(raw) as Config`, `req.params as any`.
 - **Why:** the value can be *anything* the client sent — wrong types, extra fields (mass assignment,
-  A04), injection payloads (A03), prototype-pollution keys (A08). The `as` made none of that safe.
+  A06), injection payloads (A05), prototype-pollution keys (A08). The `as` made none of that safe.
 - **Fix:** validate at the boundary with a **runtime schema**, then let inference give you the type:
   ```ts
   import { z } from 'zod'

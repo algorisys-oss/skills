@@ -10,7 +10,7 @@ expiry, service code) or sensitive authentication data (SAD: full track, CVV/CVC
 | Requirement | What it means in code | Owning skill / signal |
 |---|---|---|
 | **Req. 3.2** — never store SAD after auth | No persisted/logged `cvv`/`cvc`/`track`/`pin` | `checklist.md` C2 — **Critical** |
-| **Req. 3.4** — render PAN unreadable at rest | PAN encrypted/tokenised/truncated, not plaintext | C3 / `owasp` A02 |
+| **Req. 3.4** — render PAN unreadable at rest | PAN encrypted/tokenised/truncated, not plaintext | C3 / `owasp` A04 |
 | **Req. 3.5–3.6** — key management | No hardcoded keys; KMS/rotation | C5 / `owasp` Cat 18 |
 | **Req. 4** — strong crypto in transit | TLS everywhere CHD flows; no `http://`, no verify-off | C4 / `owasp` |
 | **Req. 6** — secure development | Vulnerability management of the app | `owasp` (Top 10) |

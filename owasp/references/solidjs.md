@@ -5,7 +5,7 @@ Solid is a JSX framework, so the **generic frontend sinks in `react.md` also app
 in `localStorage`/`sessionStorage`, `target="_blank"` tabnabbing, and CSP/SRI hardening. This file
 covers what is **Solid-specific**. Read `react.md` alongside it.
 
-## A03/12 XSS — the `innerHTML` JSX prop
+## A05/12 XSS — the `innerHTML` JSX prop
 - **Look for:** `<div innerHTML={userValue} />`. Solid has **no `dangerouslySetInnerHTML`** — you
   set `innerHTML` directly as a prop, so this is the Solid equivalent and is easy to miss.
 - **Fix:** render as a text child (`<div>{userValue}</div>` — Solid escapes interpolated text), or
@@ -17,7 +17,7 @@ covers what is **Solid-specific**. Read `react.md` alongside it.
 - Same applies to the `html` tagged-template from `solid-js/html` — interpolating untrusted data
   injects markup.
 
-## A03 XSS / design — `<Dynamic>` with a user-controlled component
+## A05 XSS / design — `<Dynamic>` with a user-controlled component
 - **Look for:** `<Dynamic component={userValue} .../>` where the tag/component name comes from input.
 - **Fix:** map untrusted input through an **allowlist** of known components; never resolve a
   component (or HTML tag string) directly from user data.

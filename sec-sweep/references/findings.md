@@ -22,7 +22,7 @@ Twelve columns, tab-separated, one finding per line. Lines starting with `#` are
 | 1 | `SEVERITY` | `critical` `high` `medium` `low` `info` | After reconciliation (see `dedup.md`) |
 | 2 | `CONFIDENCE` | `confirmed` `probable` `heuristic` | How sure you are it is real, *before* verification |
 | 3 | `SKILL` | `owasp` `pii-guard` `money-safety` `audit-trail` `resilience` `regtech` `threat-model` | The owning skill — who fixes it |
-| 4 | `RULE_ID` | e.g. `A03-INJECTION-SQL`, `PII-LOG-PAN` | Stable id; reuse the owning skill's category id |
+| 4 | `RULE_ID` | e.g. `A05-INJECTION-SQL`, `PII-LOG-PAN` | Stable id; reuse the owning skill's category id |
 | 5 | `CWE` | e.g. `CWE-89`, or `-` | One CWE; use `-` when none applies |
 | 6 | `FILE` | repo-relative path | Never absolute — SARIF consumers resolve against the repo root |
 | 7 | `LINE` | integer, or `0` | `0` for design-level findings with no single line |
@@ -47,7 +47,7 @@ Twelve columns, tab-separated, one finding per line. Lines starting with `#` are
 ### Example row
 
 ```
-critical	confirmed	owasp	A03-INJECTION-SQL	CWE-89	src/routes/user.ts	42	-	unverified	SQL injection in user lookup	req.params.id is concatenated into the query string; no parameterisation anywhere on this path.	Use a parameterized query: db.query('SELECT ... WHERE id = $1', [id]).
+critical	confirmed	owasp	A05-INJECTION-SQL	CWE-89	src/routes/user.ts	42	-	unverified	SQL injection in user lookup	req.params.id is concatenated into the query string; no parameterisation anywhere on this path.	Use a parameterized query: db.query('SELECT ... WHERE id = $1', [id]).
 ```
 
 ## Fingerprints

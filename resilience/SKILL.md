@@ -78,7 +78,7 @@ For each external call, check (read the matching `references/*.md` for the concr
 - **Bulkhead / pool limits** — are concurrency and connection pools bounded so one slow dependency
   cannot starve the whole service? Is the DB pool sized and acquisition time-bounded?
 - **Rate limiting / quotas** — outbound limits to respect a vendor's quota; inbound limits on
-  expensive endpoints (overlaps `owasp` A04).
+  expensive endpoints (overlaps `owasp` A06).
 - **Fallback / graceful degradation** — on failure, is there a sensible degraded path, or does the
   whole request fail? Are partial failures handled?
 - **Webhooks** — are inbound webhooks verified, de-duplicated (idempotent), and acknowledged fast

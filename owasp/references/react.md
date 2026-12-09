@@ -3,7 +3,7 @@
 Client-side risk is mostly XSS, secret leakage into the bundle, and token storage. Remember:
 **all client code and `REACT_APP_*`/`NEXT_PUBLIC_*` vars ship to the browser** — never a secret store.
 
-## A03/12 XSS — `dangerouslySetInnerHTML`
+## A05/12 XSS — `dangerouslySetInnerHTML`
 - **Look for:** `dangerouslySetInnerHTML={{ __html: userValue }}`.
 - **Fix:** render as text (default JSX escaping) when possible. If HTML is required, sanitize:
   ```jsx
@@ -12,7 +12,7 @@ Client-side risk is mostly XSS, secret leakage into the bundle, and token storag
   ```
   Configure an allowlist of tags/attrs; strip `on*` handlers and `javascript:` URLs.
 
-## A03/12 XSS — DOM sinks
+## A05/12 XSS — DOM sinks
 - **Look for:** `element.innerHTML =`, `insertAdjacentHTML`, `document.write`, direct `ref.current.innerHTML`.
 - **Fix:** use `textContent`, React state, or sanitize as above.
 
@@ -61,7 +61,7 @@ React Router is the common case. All three navigation paths are sinks when fed u
 - **Fix:** add `rel="noopener noreferrer"`. (Modern React/browsers add `noopener` by default, but
   set it explicitly for older targets.)
 
-## A05 Frontend hardening (report as design/config findings)
+## A02 Frontend hardening (report as design/config findings)
 - **CSP:** ship a Content-Security-Policy (ideally nonce-based) from the server; flag inline
   scripts/styles that force `unsafe-inline`.
 - **SRI:** third-party `<script>`/`<link>` from a CDN should have `integrity` + `crossorigin`

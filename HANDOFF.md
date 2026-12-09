@@ -74,7 +74,7 @@ hits → run ecosystem auditors for dependencies (`npm audit`, `pip-audit`, `mix
 `references/<lang>.md` → reason about non-greppable classes (access control/IDOR, insecure design,
 race conditions, AI/ML) → report grouped by severity + confidence → fix only when asked.
 
-The "Top 20" = OWASP Top 10 (2021) + 10 extended (CSRF, XSS, mass assignment, path traversal,
+The "Top 20" = OWASP Top 10:2025 (2021 IDs mapped in catalog.md) + 10 extended (CSRF, XSS, mass assignment, path traversal,
 insecure upload, open redirect, deserialization, secrets, race conditions, AI/ML). Defined in
 `owasp/references/catalog.md`.
 

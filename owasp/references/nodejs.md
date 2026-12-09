@@ -3,7 +3,7 @@
 Backend Express/Nest/Fastify/Koa, Prisma/Knex/TypeORM/Sequelize, Mongo. Triage each `scan.sh`
 hit here. Format: **what to look for → why → fix (with safe code)**.
 
-## A03 Injection — SQL / query builders
+## A05 Injection — SQL / query builders
 - **Look for:** template literals or `+` inside `.query()`, `.raw()`, `.$queryRawUnsafe()`,
   `sequelize.query(\`...${x}\`)`, Knex `.whereRaw(\`...${x}\`)`.
 - **Fix:** parameterize.
@@ -17,13 +17,13 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
   prisma.$queryRawUnsafe(`... ${email}`)                          // BAD
   ```
 
-## A03 Injection — NoSQL (Mongo)
+## A05 Injection — NoSQL (Mongo)
 - **Look for:** `req.body`/`req.query` objects passed straight into a filter (operator injection,
   e.g. `{ "$gt": "" }`), `$where`, `mapReduce`, `$function`.
 - **Fix:** cast to expected scalar types, reject objects where a string is expected; use a schema
   (Mongoose/Zod). `const email = String(req.body.email)`. Set `mongoSanitize()` middleware.
 
-## A03 Injection — Command
+## A05 Injection — Command
 - **Look for:** `exec`, `execSync`, `spawn` with a shell, concatenating request data.
 - **Fix:** avoid the shell; use `execFile`/`spawn` with an args array; never interpolate input.
   ```js
@@ -33,7 +33,7 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
   execFile('convert', [safePath, 'out.png'])   // no shell, args array
   ```
 
-## A03 Injection — eval / Function
+## A05 Injection — eval / Function
 - **Look for:** `eval(`, `new Function(`, `vm.runInNewContext` on user input.
 - **Fix:** remove. Parse data with `JSON.parse`; for expressions use a sandboxed evaluator with
   an allowlist, never raw `eval`.
@@ -49,7 +49,7 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
 - **Fix:** reject `__proto__`/`constructor`/`prototype` keys; use `Object.create(null)` maps,
   `Map`, or `structuredClone`; upgrade lodash; validate with a schema before merge.
 
-## A04/13 Mass assignment
+## A06/13 Mass assignment
 - **Look for:** `new Model(req.body)`, `Object.assign(user, req.body)`, `prisma.user.update({data: req.body})`.
 - **Fix:** allowlist explicitly: `const { name, email } = req.body; update({ name, email })`, or a
   Zod schema with `.strict()`. Never let the client set `role`, `isAdmin`, `kycVerified`, `balance`.
@@ -63,7 +63,7 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
   if (!target.startsWith(base + path.sep)) throw new Error('path traversal')
   ```
 
-## A10 SSRF
+## A01 SSRF
 - **Look for:** `axios`/`fetch`/`got`/`http.get` with a user-supplied URL (webhooks, fetch-by-URL,
   KYC provider callbacks, link previews).
 - **Fix:** allowlist hosts; resolve DNS and reject private/link-local/loopback ranges
@@ -75,7 +75,7 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
 - **Fix:** allow only relative same-origin paths or an allowlist: reject anything starting with
   `//`, `http:`, `https:` unless host is allowlisted.
 
-## A02 Crypto / randomness
+## A04 Crypto / randomness
 - **Look for:** `crypto.createHash('md5'|'sha1')` for passwords, `*-ecb` ciphers, `Math.random()`
   for tokens/IDs/OTPs, hardcoded key/IV.
 - **Fix:** passwords → `argon2` or `bcrypt`; tokens → `crypto.randomBytes(32).toString('hex')` or
@@ -88,7 +88,7 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
   rotate secrets via env/secret-manager; short-lived access + rotating refresh; consider httpOnly
   cookie sessions over localStorage.
 
-## A05 Misconfiguration
+## A02 Misconfiguration
 - **CORS:** `cors()` (reflects any origin) / `origin: '*'` with credentials → set an explicit
   origin allowlist; never `*` with `credentials: true`.
 - **Cookies:** set `secure: true, httpOnly: true, sameSite: 'lax'|'strict'`.
@@ -100,10 +100,38 @@ hit here. Format: **what to look for → why → fix (with safe code)**.
 - **Look for:** `node-serialize`, `funcster`, `serialize-javascript` used to *parse* untrusted data.
 - **Fix:** use `JSON.parse` + schema validation; never deserialize functions from untrusted input.
 
-## A06 Dependencies
-- Run `npm audit --omit=dev` / `pnpm audit` / `yarn npm audit`; report high/critical with the fix
-  version. Check for unmaintained packages.
+## A03 Software supply chain
+- **Auditors:** `npm audit --omit=dev` (or `pnpm audit` / `yarn npm audit`); report high/critical with the
+  fix version. `npm audit signatures` verifies registry signatures and provenance attestations.
+- **Look for:**
+  - CI that runs `npm install` instead of `npm ci` (`ci` fails when `package-lock.json` and
+    `package.json` disagree; `install` silently rewrites the lock).
+  - No lockfile committed, or several lockfiles fighting (`package-lock.json` + `pnpm-lock.yaml`).
+  - Dependencies from git URLs, tarball URLs, or `latest`/`*` ranges.
+  - Install scripts: dependencies with `preinstall`/`postinstall` run arbitrary code at install time.
+    This was the spreading path of the 2025 npm worm attacks. pnpm 10 blocks dependency lifecycle
+    scripts unless allowlisted (`onlyBuiltDependencies`); with npm use `--ignore-scripts` in CI where
+    you can.
+  - Brand-new or typosquatted package names (`lodahs`, `reqeusts`). A cooldown before adopting new
+    versions (pnpm `minimumReleaseAge`, Renovate `minimumReleaseAge`) avoids most hijacked releases.
+  - GitHub Actions pinned to a branch/tag (`uses: foo/bar@v3`) instead of a full commit SHA, and
+    workflows with `pull_request_target` that check out untrusted code.
+- **Fix:** commit one lockfile, `npm ci` in CI, pin actions by SHA, least-privilege `permissions:` in
+  workflows, publish with `npm publish --provenance`.
 
-## A04 Insecure design — rate limiting / idempotency
+## A10 Exceptional conditions
+- **Look for:**
+  - Empty `catch {}` / `catch (e) {}` and `.catch(() => {})`.
+  - Middleware that calls `next()` from its `catch` (an auth check that throws then lets the request
+    through = **fails open**).
+  - Express 4 `async` handlers with no wrapper: a rejected promise is not routed to the error
+    handler and the request hangs. Express 5 forwards rejections automatically.
+  - No `process.on('unhandledRejection')` policy: since Node 15 an unhandled rejection crashes the
+    process, so any attacker-reachable rejection is a DoS.
+  - Error handlers that send `err.stack` / `err.message` (SQL text, paths) to the client.
+- **Fix:** fail closed (`catch { return res.sendStatus(403) }` for authz), one central error handler
+  that logs details and returns a generic body, wrap multi-step writes in a transaction.
+
+## A06 Insecure design — rate limiting / idempotency
 - Sensitive endpoints (login, OTP, KYC submit, payment) need rate limiting (`express-rate-limit`)
   and idempotency keys. Flag their absence as a design finding.

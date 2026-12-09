@@ -32,7 +32,7 @@ Sentry. Triage each `scan.sh` hit here. Format: **what to look for → why → f
 
 ## P-REST At rest
 - **Look for:** a `CVV`/`PIN` struct/column (Tier 0); Tier-1 fields stored plaintext.
-- **Fix:** remove CVV; tokenise; field-level encryption with a KMS key — crypto detail → `owasp` A02.
+- **Fix:** remove CVV; tokenise; field-level encryption with a KMS key — crypto detail → `owasp` A04.
 
 ## P-3P Analytics & third parties
 - **Look for:** PII in analytics/external API request bodies.

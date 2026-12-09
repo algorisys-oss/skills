@@ -25,7 +25,7 @@ about data flow, trust boundaries, and state. Apply alongside the language refer
 ### LLM / agent SSRF & tool abuse
 - **Risk:** an agent with an HTTP/fetch tool can be steered to hit internal services or cloud
   metadata.
-- **Fix:** apply A10 SSRF controls to every agent tool; allowlist domains; sandbox code-exec tools.
+- **Fix:** apply A01 SSRF controls to every agent tool; allowlist domains; sandbox code-exec tools.
 
 ### Sensitive data & PII leakage
 - **Risk:** sending full KYC/PII (PAN, Aadhaar, passport, biometrics) to an external LLM provider;
@@ -43,7 +43,7 @@ about data flow, trust boundaries, and state. Apply alongside the language refer
 - **Risk:** no rate or token/cost limits on LLM endpoints → financial DoS.
 - **Fix:** per-user rate and spend limits; timeouts; circuit breakers.
 
-## Video KYC & document upload (ties to category 15, A02, A01)
+## Video KYC & document upload (ties to category 15, A04, A01)
 
 - **Liveness / spoofing:** confirm liveness detection exists and is server-verified; do not trust
   a client "liveness passed" flag. Bind the captured media to the session/identity.
@@ -56,7 +56,7 @@ about data flow, trust boundaries, and state. Apply alongside the language refer
 - **Encryption:** encrypt KYC media and PII at rest (KMS-managed keys) and in transit; segregate
   from general app storage; define retention/deletion per regulation.
 
-## Workflow & rules engines (ties to category 19, A01, A04)
+## Workflow & rules engines (ties to category 19, A01, A06)
 
 - **Authorization per transition:** every state transition (approve, reject, escalate, override)
   must check the actor's role AND that the action is legal from the current state. Do not rely on
@@ -81,7 +81,7 @@ about data flow, trust boundaries, and state. Apply alongside the language refer
 - **Admin/internal endpoints:** authenticated AND authorized to an admin role; not merely
   "hidden"; rate-limited and audit-logged.
 
-## Secrets, logging & compliance (category 18, A09, A02)
+## Secrets, logging & compliance (category 18, A09, A04)
 
 - No PII/secrets/tokens in logs, error messages, or analytics events.
 - Secrets in a manager (not env files in the repo, not client bundles); rotate on exposure.

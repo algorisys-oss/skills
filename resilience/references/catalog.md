@@ -50,7 +50,7 @@ connections leaked on error paths. Leads to pool exhaustion or overwhelming the 
 `finally`/`defer`. **Severity: Medium–High.**
 
 ## R08 — Missing rate limiting / quota handling
-No inbound rate limiting on expensive/abusable endpoints (overlaps `owasp` A04), or no outbound
+No inbound rate limiting on expensive/abusable endpoints (overlaps `owasp` A06), or no outbound
 throttling to respect a vendor's quota, leading to `429` storms or vendor bans.
 **Fix:** token-bucket/sliding-window inbound limits; client-side outbound throttling; back off on
 `429`. **Severity: Medium.**

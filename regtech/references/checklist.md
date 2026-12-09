@@ -27,7 +27,7 @@ deep check (if any).
 - **Find:** PAN/PII columns with no encryption (no `pgcrypto`/app-layer encryption/KMS envelope),
   plaintext sensitive fields, disk/DB encryption not configured.
 - **Why:** PCI Req. 3.4 (render PAN unreadable), DPDP/RBI reasonable security safeguards.
-- **Frameworks:** PCI, DPDP, RBI, GDPR Art. 32. **Deep crypto check:** `owasp` A02.
+- **Frameworks:** PCI, DPDP, RBI, GDPR Art. 32. **Deep crypto check:** `owasp` A04.
 
 ## C4 — Encryption in transit
 - **Find:** `http://` endpoints for regulated data, TLS verification disabled, weak TLS config.

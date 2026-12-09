@@ -47,7 +47,7 @@ leaked via `Referer`. **Fix:** move to the request body/headers; never put PII/t
 ### P-REST — At rest, unprotected
 Tier-0 data stored at all; Tier-1 data stored plaintext rather than encrypted/tokenised; PII in
 plaintext config/seed files. **Fix:** remove (Tier 0), tokenise/encrypt (Tier 1). Crypto depth →
-`owasp` A02. **Severity: Critical (Tier 0) / High (Tier 1 plaintext).**
+`owasp` A04. **Severity: Critical (Tier 0) / High (Tier 1 plaintext).**
 
 ### P-3P — Analytics & third parties
 PII forwarded to analytics/ad/marketing/SaaS SDKs (Segment, GA, Mixpanel, FB pixel) or external

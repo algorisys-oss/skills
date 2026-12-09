@@ -37,7 +37,7 @@ reduction). The application stores and passes the token.
 
 For PII you must store and read back, use **field-level encryption** with a KMS-managed key
 (envelope encryption), not a hardcoded key. Crypto specifics and key management are owned by
-`owasp` A02 — defer the algorithm/rotation detail there; pii-guard's rule is *Tier-1 plaintext at
+`owasp` A04 — defer the algorithm/rotation detail there; pii-guard's rule is *Tier-1 plaintext at
 rest is a finding*.
 
 ## Centralised log/serialiser redaction (deny-by-default)

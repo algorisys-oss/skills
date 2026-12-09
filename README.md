@@ -12,7 +12,7 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 
 | Skill | What it does |
 |-------|--------------|
-| [`owasp/`](owasp/) | Identify, explain, and (on request) fix OWASP-class vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, and Go. Top 10 (2021) + 10 extended categories, with onboarding/KYC/backoffice/AI-ML domain checks. |
+| [`owasp/`](owasp/) | Identify, explain, and (on request) fix OWASP-class vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, Go, and Rust. OWASP Top 10:2025 + 10 extended categories, with onboarding/KYC/backoffice/AI-ML domain checks. |
 | [`money-safety/`](money-safety/) | Find financial-correctness bugs in Node.js, TypeScript, Python, Go, and Elixir — float-for-money, rounding/currency errors, missing idempotency on payment endpoints, non-atomic balance updates, double-spend races, double-entry ledger imbalance. For banking/NBFC/fintech/ecommerce ledger & payment code. `/money-safety`. |
 | [`audit-trail/`](audit-trail/) | Find audit-logging gaps — sensitive operations (money movement, KYC/AML decisions, role/limit changes, auth, data export) with no audit record, records missing required fields, mutable/tamper-evident-less audit stores, and PII written into logs. Maps to PCI Req. 10 / RBI / DPDP / SOC2. `/audit-trail`. |
 | [`resilience/`](resilience/) | Find reliability gaps in external integrations — calls with no timeout, retries without backoff/jitter, non-idempotent retries, missing circuit breakers/bulkheads, unbounded pools, fragile webhooks. For gateway/UPI-NPCI/bureau/KYC-vendor integrations. `/resilience`. |

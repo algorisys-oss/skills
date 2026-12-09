@@ -14,7 +14,7 @@ unmasked Aadhaar in an API response is a breach and a compliance failure.
 This is the **data-protection deep skill**: it owns PII *detection breadth* and the
 masking/tokenisation/redaction *patterns*. It complements — and is cross-referenced by — `regtech`
 (maps exposures to PCI/DPDP/GDPR controls), `audit-trail` (AU11, PII in audit records), and `owasp`
-(A02 crypto, secrets). The data taxonomy and exposure sinks live in `references/catalog.md`; value
+(A04 crypto, secrets). The data taxonomy and exposure sinks live in `references/catalog.md`; value
 detection signatures live in `references/detection.md`; masking/tokenisation/redaction patterns live
 in `references/patterns.md`; per-language logger/serialiser sinks live in
 `references/{nodejs,typescript,python,golang,elixir}.md`.
@@ -80,7 +80,7 @@ is a UI panel, a masked value). Then reason about the sinks grep underweights:
   in referrers); tokens or PII in `GET` parameters.
 - **At rest unprotected (P-REST)** — prohibited data stored at all (CVV/PIN — defer the rule to
   `regtech` C2), restricted data stored plaintext instead of encrypted/tokenised. (Crypto depth →
-  `owasp` A02.)
+  `owasp` A04.)
 - **Analytics / third parties (P-3P)** — PII forwarded to analytics, ad, or external SaaS SDKs.
 - **Non-prod & caches (P-NONPROD)** — prod PII copied to test/staging/seed data, or cached
   (Redis/CDN) unmasked.
@@ -118,7 +118,7 @@ Apply the smallest correct fix, preferring a **centralised** redactor over per-c
   product, not runtime traffic inspection, and not a guarantee that all PII is covered — say so.
 - Heuristics produce false positives (`pan` the UI panel, already-masked values) and miss PII in
   free-text/opaque blobs. Always confirm classification; disclose coverage.
-- Crypto-at-rest depth belongs to `owasp` A02; regulatory mapping belongs to `regtech`; audit-record
+- Crypto-at-rest depth belongs to `owasp` A04; regulatory mapping belongs to `regtech`; audit-record
   PII belongs to `audit-trail`. pii-guard flags and remediates the exposure and defers those depths.
 
 ## Resources
