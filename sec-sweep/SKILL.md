@@ -63,6 +63,7 @@ Detect languages and domain (manifests: `package.json`, `pyproject.toml`/`requir
 | `audit-trail` | Money movement, KYC/AML decisions, role/limit changes, auth, data export |
 | `resilience` | Outbound integrations — gateway, UPI/NPCI, bureau, KYC vendor, any HTTP client |
 | `regtech` | Regulated data — cardholder, KYC/PII, cross-border |
+| `vapt` | **Never auto-run.** Only when the user supplies a running target and a valid `vapt-scope.txt`; otherwise import an existing `vapt-report/*/findings.tsv`. A vapt proof turns a matching static finding `confirmed` |
 
 State which you ran and which you skipped, with the reason. Never imply coverage you did not perform.
 
@@ -164,7 +165,8 @@ stops matching while the data flow is unchanged.
 ## Boundaries
 
 - **It orchestrates; it does not detect.** Coverage is exactly the union of the skills it runs, so
-  every one of their boundaries applies here. It is not a penetration test.
+  every one of their boundaries applies here. It is not a penetration test — `vapt` is, and its
+  findings.tsv can be merged in.
 - **Verification reduces false positives; it does not eliminate them, and it can produce false
   negatives.** A wrongly refuted critical is the worst thing this pipeline can do — which is why the
   dropped appendix is mandatory, not optional.

@@ -20,6 +20,7 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 | [`pii-guard/`](pii-guard/) | Find PII/PCI data (card PAN, CVV, income-tax PAN, Aadhaar, account number, IFSC, UPI VPA, passport, DOB, name, email, phone, biometrics) leaking into logs, error trackers, analytics, API responses, URLs, caches, and non-prod — plus plaintext-at-rest and missing masking/tokenisation. Owns the masking/redaction patterns; India-aware value formats. `/pii-guard`. |
 | [`threat-model/`](threat-model/) | Produce a STRIDE threat model for a feature/endpoint/journey — enumerate the data-flow diagram and trust boundaries, derive threats per element, rate them, and map each to a concrete mitigation and the skill that owns the fix. Saves to `docs/threat-models/<feature>.md`. The preventive, design-level counterpart to the detective skills. `/threat-model <feature>`. |
 | [`sec-sweep/`](sec-sweep/) | Run a **full security pass** by orchestrating the detective skills, then add the four stages none of them have: adversarially verify each finding to kill false positives, deduplicate across skills, diff against an accepted baseline, and emit one ranked report plus **SARIF 2.1.0** for CI. Also grades already-applied fixes against security gates. `/sec-sweep`. |
+| [`vapt/`](vapt/) | Plan and run an **authorized** vulnerability assessment and penetration test against a running web app or API: written-authorization scope gate that fails closed, non-intrusive baseline script, WSTG + OWASP API Security Top 10 checklist with fintech business-logic and race tests, minimal-proof confirmation, CVSS 4.0 scoring, and a client-ready report plus `sec-sweep`-compatible findings. The dynamic counterpart to `owasp`. `/vapt`. |
 | [`teachme/`](teachme/) | Teach a concept or skill through Socratic questioning + worked examples (not lectures). Runs a diagnose → worked-example → faded-example → independent-practice → spaced-retrieval loop, calibrated to the learner's level and continued across sessions via a small workspace. `/teachme <topic>`. |
 | [`ui-craft/`](ui-craft/) | Improve the look, layout, and feel of a frontend — visual hierarchy, spacing, type, colour and theming, responsive behaviour, accessibility, motion, and the AI-design tells that make a page look like every other generated page. Needs no design system or product brief to start, and sizes the pass to the project, from a kata to a SaaS. `/ui-craft [quick\|pass\|audit\|slop\|tokens] [path]`. |
 
@@ -85,6 +86,29 @@ defers operation idempotency to `money-safety`, and `pii-guard` owns the masking
 scanning for and fixing instances, it produces a STRIDE threat-model *document* for one flow and maps
 each threat to the detective skill that owns the fix. Use it at design time; use the others to find
 and fix.
+
+#### `vapt` — testing the running app, with permission
+
+Every other security skill here reads source code. [`vapt`](vapt/) sends requests to a running
+application, so it starts with a gate: a `vapt-scope.txt` that records the written authorization, the
+allowed hosts, the test window, the request rate and the forbidden tests. `scripts/scope.sh` checks
+every target against it and **fails closed** — no file, no authorization line, an expired window or an
+unlisted host means nothing is sent.
+
+```
+/vapt --plan                Test plan only; sends nothing
+/vapt --baseline <url>      Headers, cookies, CORS, TLS, exposed .git/.env/actuator — ~25 GETs
+/vapt <url>                 Baseline, then active testing after you confirm
+/vapt --confirm [tsv]       Reproduce sec-sweep's static findings against the running app
+/vapt --retest <report>     Re-run every proof and mark fixed / not fixed
+```
+
+It is non-destructive by default (no DoS, no spraying, no data changes outside test accounts, race
+bursts capped at 10 requests), treats production as read-mostly, and stops to tell you on a critical.
+Findings are confirmed with the smallest proof that shows impact, scored with CVSS 4.0, and written as
+a report for the client plus a `findings.tsv` that `sec-sweep` merges with the static findings — a
+static finding that `vapt` reproduces becomes `confirmed`. It never edits code; each finding names the
+skill that owns the fix.
 
 #### `sec-sweep` — the layer above the detective skills
 

@@ -37,6 +37,8 @@ column 3; the others are folded into its `DESCRIPTION` as annotations.
 | Mutable / tamper-evident-less audit store | `audit-trail` | Same |
 | Broken access control on an endpoint | `owasp` | A01 is the vulnerability; see step 3 for the audit-trail interaction |
 | Threat with no implemented mitigation | `threat-model` | Design-level; keep `LINE = 0` |
+| Dynamic `vapt` finding at the same code location as a static one | the static skill | It owns the fix; the vapt proof sets the verdict to `confirmed` and is cited in the description |
+| Dynamic `vapt` finding with no code location | `vapt` | Keep the asset URL as `FILE`, `LINE = 0`; hand to the skill named in its `Fix owner` |
 
 When two skills genuinely tie, prefer the more specific one — the skill whose reference file contains
 the actual fix pattern.

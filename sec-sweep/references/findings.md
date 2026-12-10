@@ -21,7 +21,7 @@ Twelve columns, tab-separated, one finding per line. Lines starting with `#` are
 |---|--------|--------|-------|
 | 1 | `SEVERITY` | `critical` `high` `medium` `low` `info` | After reconciliation (see `dedup.md`) |
 | 2 | `CONFIDENCE` | `confirmed` `probable` `heuristic` | How sure you are it is real, *before* verification |
-| 3 | `SKILL` | `owasp` `pii-guard` `money-safety` `audit-trail` `resilience` `regtech` `threat-model` | The owning skill — who fixes it |
+| 3 | `SKILL` | `owasp` `pii-guard` `money-safety` `audit-trail` `resilience` `regtech` `threat-model` `vapt` | The owning skill — who fixes it. `vapt` rows come from a dynamic test; see `vapt/references/report.md` |
 | 4 | `RULE_ID` | e.g. `A05-INJECTION-SQL`, `PII-LOG-PAN` | Stable id; reuse the owning skill's category id |
 | 5 | `CWE` | e.g. `CWE-89`, or `-` | One CWE; use `-` when none applies |
 | 6 | `FILE` | repo-relative path | Never absolute — SARIF consumers resolve against the repo root |
