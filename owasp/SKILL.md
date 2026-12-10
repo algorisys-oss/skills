@@ -1,6 +1,6 @@
 ---
 name: owasp
-description: Identify, explain, and (on request) fix OWASP-class security vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, Go, and Rust code. Use when the user asks to "run owasp", "security scan", "check for vulnerabilities", "OWASP review", "find security issues", "audit this for security", or invokes /owasp. Covers the OWASP Top 10:2025 (incl. A03 software supply chain and A10 mishandling of exceptional conditions) plus 10 extended categories (CSRF, XSS, mass assignment, path traversal, insecure upload, open redirect, deserialization, secrets, race conditions, AI/ML risks) with onboarding/KYC/backoffice domain checks.
+description: Identify, explain, and (on request) fix OWASP-class security vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir, Python, Go, and Rust code. Use when the user asks to "run owasp", "security scan", "check for vulnerabilities", "OWASP review", "find security issues", "audit this for security", or invokes /owasp. Covers the OWASP Top 10:2025 (incl. A03 software supply chain and A10 mishandling of exceptional conditions) plus 15 extended categories (CSRF, XSS, mass assignment, path traversal/zip slip, insecure upload, open redirect, deserialization, secrets, race conditions, AI/ML risks, OAuth/OIDC/SAML/JWT flaws, host-header/CRLF/request-smuggling/cache poisoning, CORS/clickjacking/postMessage/WebSocket hijacking, OWASP API Security Top 10 incl. GraphQL, ReDoS/resource exhaustion) with onboarding/KYC/backoffice domain checks.
 user-invocable: true
 ---
 
@@ -10,10 +10,13 @@ Find OWASP-class vulnerabilities in Node.js, TypeScript, React, SolidJS, Elixir,
 explain each in context, and apply fixes when asked. Built for onboarding journeys, video-KYC,
 workflow/rules backoffice systems, and internal/external AI-ML integrations.
 
-The category list (OWASP Top 10:2025 + 10 extended = "Top 20") lives in `references/catalog.md`,
+The category list (OWASP Top 10:2025 + 15 extended = "Top 25") lives in `references/catalog.md`,
 with a 2021→2025 ID mapping table. Always report 2025 IDs; translate 2021 IDs found in old reports. Per-language
 dangerous-API → fix tables live in `references/{nodejs,typescript,react,solidjs,python,elixir,golang,rust}.md`. Domain-specific
 checks (KYC, video upload, workflow races, LLM/prompt-injection) live in `references/domain-kyc-aiml.md`.
+Categories 21-23 (auth protocols, HTTP layer, browser cross-origin) live in `references/protocols.md`;
+24-25 (OWASP API Security Top 10:2023, GraphQL/gRPC, resource exhaustion) in `references/api-dos.md`.
+Both are cross-language — load them whenever the code has an HTTP API, a login, or a browser client.
 
 ## Default behavior
 
@@ -88,6 +91,15 @@ contained a `+`). Then add the findings grep cannot reach by reasoning about:
 - **Category 19 Race conditions** — concurrent state transitions in workflow/onboarding.
 - **Category 20 AI/ML** — prompt injection, insecure model-output handling, PII to external LLMs.
 - **Category 15 Upload / video KYC** — content validation, storage, access control on media.
+- **Category 21 Auth protocols** — read the OAuth/OIDC callback, SAML ACS handler and JWT verify call
+  end to end: `state`, PKCE S256, exact `redirect_uri`, every token claim, pinned algorithms.
+- **Category 22 HTTP layer** — any absolute URL built from the request (reset-link poisoning); whether
+  authenticated responses set `Cache-Control: no-store`.
+- **Category 24 API** — what each response serialises (BOPLA), page-size caps, quotas on endpoints
+  that cost money (SMS/OTP/KYC vendor/LLM), old API versions still mounted, GraphQL depth/alias limits
+  and per-resolver authz.
+- **Account enumeration (A07)** — do login, signup and reset return the same message and similar timing
+  for known and unknown users?
 
 Confirm exploitability where feasible (does untrusted input actually reach the sink?). Do not
 report a pattern as a vulnerability without tracing the data flow.
@@ -119,7 +131,7 @@ Apply the smallest correct fix per the language reference, preferring framework-
 
 - This skill finds **common, pattern-detectable** issues and reasons about high-value design gaps.
   It is not a penetration test or a substitute for a security audit of auth/crypto-critical code —
-  say so when the code under review is in that class.
+  say so when the code under review is in that class. For a dynamic test of a running app, use `vapt`.
 - Heuristics produce false positives and miss novel/logic-only bugs. Always confirm in context;
   always disclose what was and was not covered.
 - Operate in a defensive posture: identify and remediate. Do not produce working exploits beyond a
@@ -127,11 +139,16 @@ Apply the smallest correct fix per the language reference, preferring framework-
 
 ## Resources
 
-- `references/catalog.md` — the Top 20 categories, descriptions, severity rubric.
+- `references/catalog.md` — the Top 25 categories, descriptions, severity rubric.
 - `references/rust.md` — Rust (panics, overflow, `Path::join`, `unsafe`, `build.rs`, cargo-deny).
 - `references/nodejs.md` · `references/typescript.md` · `references/react.md` · `references/solidjs.md`
   · `references/python.md` · `references/elixir.md` · `references/golang.md` — per-language signatures
   and fixes. (`typescript.md` = the runtime-validation/type-erasure pitfalls layered on the others.)
 - `references/domain-kyc-aiml.md` — KYC/upload, workflow races, multi-tenant access control,
   LLM/AI-ML risks.
+- `references/protocols.md` — categories 21-23: OAuth/OIDC/SAML/JWT, host header, CRLF, request
+  smuggling, cache poisoning/deception, parameter pollution, CORS, clickjacking, postMessage, CSWSH.
+- `references/api-dos.md` — categories 24-25: OWASP API Security Top 10:2023 mapping, BOPLA, business
+  flows, inventory, GraphQL, gRPC, ReDoS, decompression/parser bombs, unbounded input.
+- Dynamic confirmation against a running app (with authorization) is the `vapt` skill's job.
 - `scripts/scan.sh` — heuristic candidate finder (ripgrep/grep).

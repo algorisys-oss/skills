@@ -43,12 +43,53 @@ codebase-to-course
 2. SECURITY STANDARDS AND TAXONOMIES
 --------------------------------------------------------------------------------
 
-OWASP Top 10 (2021)
-  https://owasp.org/Top10/
-  The A01–A10 category set. The `owasp` skill's catalog extends this with ten
-  further categories; the numbering A01..A10 is OWASP's, categories 11–20 are
-  this repo's own.
+OWASP Top 10:2025
+  https://owasp.org/Top10/2025/
+  The A01–A10 category set. The `owasp` skill's catalog extends this with
+  fifteen further categories; the numbering A01..A10 is OWASP's, categories
+  11–25 are this repo's own. catalog.md maps 2021 ids to 2025 ids.
   Referred to in: owasp/references/catalog.md, owasp/SKILL.md, sec-sweep/
+
+OWASP API Security Top 10 (2023)
+  https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+  API1–API10. Category 24 of the owasp catalog maps to it; vapt tests it.
+  Referred to in: owasp/references/api-dos.md, vapt/references/checklist.md
+
+OWASP Web Security Testing Guide (WSTG)
+  https://owasp.org/www-project-web-security-testing-guide/
+  Test-case ids (WSTG-ATHN-03, ...) used by the vapt checklist and report.
+  Referred to in: vapt/
+
+Penetration Testing Execution Standard (PTES)
+  http://www.pentest-standard.org/
+  Phase structure (pre-engagement → reporting) behind vapt's methodology.
+  Referred to in: vapt/references/methodology.md
+
+FIRST CVSS v4.0
+  https://www.first.org/cvss/v4-0/
+  Severity scoring for vapt findings (CVSS 3.1 accepted when a client asks).
+  Referred to in: vapt/references/scoring.md
+
+CISA Known Exploited Vulnerabilities (KEV) catalog
+  https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  Raises priority of a component finding whose CVE is actively exploited.
+  Referred to in: vapt/references/scoring.md
+
+IETF RFC 9700 — OAuth 2.0 Security Best Current Practice (Jan 2025)
+  https://www.rfc-editor.org/rfc/rfc9700
+  PKCE everywhere, no implicit flow, exact redirect_uri matching.
+  Referred to in: owasp/references/protocols.md
+
+IETF RFC 9207 — OAuth 2.0 Authorization Server Issuer Identification
+  https://www.rfc-editor.org/rfc/rfc9207
+  The `iss` response parameter that defeats mix-up attacks.
+  Referred to in: owasp/references/protocols.md
+
+PortSwigger Web Security Academy / research
+  https://portswigger.net/web-security
+  Request smuggling, cache poisoning and deception, CSWSH, host-header
+  attacks — background for categories 22–23 and the vapt checklist.
+  Referred to in: owasp/references/protocols.md, vapt/
 
 OWASP Application Security Verification Standard (ASVS)
   https://owasp.org/www-project-application-security-verification-standard/

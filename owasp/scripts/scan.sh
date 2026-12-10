@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # scan.sh - heuristic OWASP (Top 10:2025) candidate finder for Node.js, TypeScript, React, SolidJS,
-#           Elixir, Python, Go, Rust, plus language-neutral supply-chain (A03) checks.
+#           Elixir, Python, Go, Rust, plus language-neutral supply-chain (A03) checks and
+#           extended categories 21-25 (auth protocols, HTTP layer, cross-origin, API, resource DoS).
 #
 # This is a HIGH-RECALL, LOW-PRECISION pre-filter. It greps for dangerous APIs
 # and patterns and prints candidate `file:line` locations grouped by OWASP
@@ -160,6 +161,24 @@ if want node; then
   search 'catch\s*(\([^)]*\))?\s*\{\s*\}|\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(\{\s*\}|null|undefined)\s*\)' "A10-SWALLOWED-ERROR" "${JS_GLOBS[@]}"
   search 'catch\s*(\([^)]*\))?\s*\{\s*(return\s+)?next\(\s*\)' "A10-FAIL-OPEN" "${JS_GLOBS[@]}"
   search '(res\.(send|json|status\(\d+\)\.(send|json)))\(.*\b(err|error|e)\.(stack|message)' "A10-ERROR-LEAK" "${JS_GLOBS[@]}"
+  # 21-25: auth protocols, HTTP layer, cross-origin, API, resource exhaustion (references/protocols.md, api-dos.md)
+  search 'response_type\s*[:=]\s*["'\''](id_token\s+)?token|code_challenge_method\s*[:=]\s*["'\'']plain|redirect_uri.*(startsWith|includes|indexOf|match|test)\(' "21-OAUTH-CHECK" "${JS_GLOBS[@]}"
+  search 'samlify|node-saml|passport-saml|xml-crypto|xml-encryption' "21-SAML-CHECK-VERSION" "${JS_GLOBS[@]}" "package.json"
+  search '(readFile\w*|query|join)\([^)]*\bkid\b|\bkid\b.*(\+|join\()|\b(jku|x5u)\b' "21-JWT-HEADER-TRUST" "${JS_GLOBS[@]}"
+  search 'req\.(hostname|headers\.host|headers\[["'\'']host|get\(\s*["'\'']host)|x-forwarded-host|trust proxy["'\''],\s*true' "22-HOST-HEADER" "${JS_GLOBS[@]}"
+  search 'insecureHTTPParser|--insecure-http-parser' "22-REQUEST-SMUGGLING" "${JS_GLOBS[@]}" "package.json" "Dockerfile*"
+  search '(setHeader|res\.header|res\.set|res\.append)\([^)]*,\s*[^)]*req\.(query|params|body|headers)' "22-HEADER-INJECTION" "${JS_GLOBS[@]}"
+  search 'origin\s*:\s*(true|\(?\s*\w+\s*,\s*\w+\s*\)?\s*=>)|Access-Control-Allow-Origin["'\'']?\s*,\s*req\.headers\.origin|\.endsWith\(\s*["'\''][^"'\'']*\.(com|in|io|net|org)' "23-CORS-REFLECT" "${JS_GLOBS[@]}"
+  search 'frameguard\s*:\s*false|X-Frame-Options["'\'']?\s*,\s*["'\'']ALLOW' "23-CLICKJACKING" "${JS_GLOBS[@]}"
+  search 'addEventListener\(\s*["'\'']message["'\'']|window\.onmessage\s*=' "23-POSTMESSAGE-CHECK-ORIGIN" "${JS_GLOBS[@]}"
+  search 'postMessage\([^)]*,\s*["'\'']\*["'\'']' "23-POSTMESSAGE-WILDCARD" "${JS_GLOBS[@]}"
+  search 'new WebSocket(Server|\.Server)\(|require\(["'\'']ws["'\'']\)|from ["'\'']ws["'\'']|socket\.io|new Server\([^)]*cors' "23-WEBSOCKET-CHECK-ORIGIN" "${JS_GLOBS[@]}"
+  search '\.(limit|take)\(\s*(Number\(|parseInt\()?\s*req\.(query|body|params)|(take|limit)\s*:\s*(Number\(|parseInt\()?\s*req\.(query|body)' "24-UNBOUNDED-PAGE-SIZE" "${JS_GLOBS[@]}"
+  search 'res\.(json|send)\(\s*(user|account|customer|profile|member)\s*\)' "24-BOPLA-RAW-OBJECT" "${JS_GLOBS[@]}"
+  search 'new RegExp\([^)]*(req\.|params|query|body|input)' "25-REDOS-DYNAMIC-REGEX" "${JS_GLOBS[@]}"
+  search '(json|urlencoded|raw|text)\(\s*\{[^}]*limit\s*:\s*["'\''][0-9]+\s*mb' "25-LARGE-BODY-LIMIT" "${JS_GLOBS[@]}"
+  search 'noent\s*:\s*true|limitInputPixels\s*:\s*(false|0)' "25-PARSER-BOMB" "${JS_GLOBS[@]}"
+  search 'adm-zip|unzipper|yauzl|extract-zip|decompress\(|tar\.x\(|\.extractAllTo\(' "14-ZIP-SLIP-CHECK" "${JS_GLOBS[@]}"
 fi
 
 # ============================================================================
@@ -221,6 +240,19 @@ if want python; then
   search '^\s*except\s*(Exception|BaseException)?\s*(as\s+\w+)?\s*:\s*(pass)?\s*$' "A10-BROAD-EXCEPT" "${PY_GLOBS[@]}"
   search '^\s*assert\s+.*(auth|perm|admin|role|owner|token|is_staff|is_superuser|allowed)' "A10-ASSERT-AS-CHECK" "${PY_GLOBS[@]}"
   search 'return.*\{\s*["'\'']error["'\'']\s*:\s*str\((e|err|exc)\)' "A10-ERROR-LEAK" "${PY_GLOBS[@]}"
+  # 21-25
+  search 'response_type\s*=\s*["'\''](id_token\s+)?token|code_challenge_method\s*=\s*["'\'']plain|verify_signature["'\'']?\s*:\s*False|options\s*=\s*\{[^}]*verify_(aud|exp)["'\'']?\s*:\s*False' "21-OAUTH-JWT-CHECK" "${PY_GLOBS[@]}"
+  search 'onelogin\.saml2|python3-saml|pysaml2|saml2\.' "21-SAML-CHECK-VERSION" "${PY_GLOBS[@]}" "requirements*.txt" "pyproject.toml"
+  search 'request\.(host|url_root|host_url)\b|get_host\(\)|build_absolute_uri\(|USE_X_FORWARDED_HOST\s*=\s*True' "22-HOST-HEADER" "${PY_GLOBS[@]}"
+  search 'response\[["'\''][A-Za-z-]+["'\'']\]\s*=\s*.*request\.|headers\[["'\''][A-Za-z-]+["'\'']\]\s*=\s*.*request\.' "22-HEADER-INJECTION" "${PY_GLOBS[@]}"
+  search 'CORS_ALLOW_ALL_ORIGINS\s*=\s*True|allow_origin_regex|CORS_ORIGIN_REGEX_WHITELIST|origins\s*=\s*["'\'']\*' "23-CORS-REFLECT" "${PY_GLOBS[@]}"
+  search 'xframe_options_exempt|X_FRAME_OPTIONS\s*=\s*["'\'']ALLOW' "23-CLICKJACKING" "${PY_GLOBS[@]}"
+  search 'AsyncWebsocketConsumer|WebsocketConsumer|@\w+\.websocket\(|flask_sock|flask_socketio|cors_allowed_origins\s*=\s*["'\'']\*' "23-WEBSOCKET-CHECK-ORIGIN" "${PY_GLOBS[@]}"
+  search '\[\s*:\s*(int\()?\s*request\.(args|GET|query_params)|\.limit\(\s*(int\()?\s*request\.|page_size_query_param' "24-UNBOUNDED-PAGE-SIZE" "${PY_GLOBS[@]}"
+  search 'fields\s*=\s*["'\'']__all__["'\'']' "24-BOPLA-ALL-FIELDS" "${PY_GLOBS[@]}"
+  search 're\.(compile|match|search|fullmatch|findall|sub)\([^)]*request\.' "25-REDOS-DYNAMIC-REGEX" "${PY_GLOBS[@]}"
+  search 'MAX_IMAGE_PIXELS\s*=\s*None|from xml\.(etree|dom|sax)|import xml\.(etree|dom|sax)|xml\.dom\.minidom' "25-PARSER-BOMB" "${PY_GLOBS[@]}"
+  search '\.extractall\(|\.extract\(|shutil\.unpack_archive\(' "14-ZIP-SLIP-CHECK" "${PY_GLOBS[@]}"
 fi
 
 # ============================================================================
@@ -240,6 +272,17 @@ if want elixir; then
   # A10:2025 Mishandling of exceptional conditions
   search 'rescue\s+_\s*->|catch\s+_\s*,\s*_\s*->' "A10-SWALLOWED-ERROR" "${EX_GLOBS[@]}"
   search 'debug_errors:\s*true' "A10-ERROR-LEAK" "${EX_GLOBS[@]}"
+  # 21-25
+  search 'Samly|:esaml|samly' "21-SAML-CHECK-VERSION" "${EX_GLOBS[@]}" "mix.exs"
+  search 'conn\.host\b|x-forwarded-host' "22-HOST-HEADER" "${EX_GLOBS[@]}"
+  search 'put_resp_header\([^)]*params' "22-HEADER-INJECTION" "${EX_GLOBS[@]}"
+  search 'check_origin:\s*false' "23-WEBSOCKET-CHECK-ORIGIN" "${EX_GLOBS[@]}"
+  search 'origin:\s*["'\'']\*|origins:\s*["'\'']\*|CORSPlug' "23-CORS-REFLECT" "${EX_GLOBS[@]}"
+  search 'limit\(\s*\^?\s*(params|String\.to_integer\(params)' "24-UNBOUNDED-PAGE-SIZE" "${EX_GLOBS[@]}"
+  search '@derive\s+(\{\s*)?Jason\.Encoder\s*$|@derive\s+Jason\.Encoder\b[^,]' "24-BOPLA-DERIVE-ALL" "${EX_GLOBS[@]}"
+  search 'Regex\.compile!?\([^)]*params|~r/.*#\{' "25-REDOS-DYNAMIC-REGEX" "${EX_GLOBS[@]}"
+  search ':xmerl_scan|SweetXml' "25-PARSER-BOMB-XXE" "${EX_GLOBS[@]}"
+  search ':zip\.(unzip|extract)|:erl_tar\.extract' "14-ZIP-SLIP-CHECK" "${EX_GLOBS[@]}"
 fi
 
 # ============================================================================
@@ -262,6 +305,15 @@ if want go; then
   search '^\s*_\s*=\s*[A-Za-z_][A-Za-z0-9_.]*\(' "A10-IGNORED-ERROR" "${GO_GLOBS[@]}"
   search 'http\.Error\([^,]+,\s*err\.Error\(\)' "A10-ERROR-LEAK" "${GO_GLOBS[@]}"
   search '^\s*go\s+func\s*\(' "A10-GOROUTINE-PANIC-CHECK" "${GO_GLOBS[@]}"
+  # 21-25
+  search 'crewjam/saml|gosaml2|goxmldsig' "21-SAML-CHECK-VERSION" "${GO_GLOBS[@]}" "go.mod"
+  search 'r\.Host\b|X-Forwarded-Host' "22-HOST-HEADER" "${GO_GLOBS[@]}"
+  search 'Header\(\)\.(Set|Add)\([^)]*,\s*r\.(URL|Form|Header)' "22-HEADER-INJECTION" "${GO_GLOBS[@]}"
+  search 'CheckOrigin\s*:\s*func\([^)]*\)\s*bool\s*\{\s*return\s+true|InsecureSkipVerify:\s*true.*websocket|OriginPatterns:\s*\[\]string\{\s*"\*"' "23-WEBSOCKET-CHECK-ORIGIN" "${GO_GLOBS[@]}"
+  search 'Header\(\)\.Set\(\s*"Access-Control-Allow-Origin"\s*,\s*r\.Header\.Get\(\s*"Origin"|AllowOriginFunc' "23-CORS-REFLECT" "${GO_GLOBS[@]}"
+  search 'reflection\.Register\(|_ "net/http/pprof"' "24-DEBUG-SURFACE-IN-PROD" "${GO_GLOBS[@]}"
+  search 'archive/zip|archive/tar' "14-ZIP-SLIP-CHECK" "${GO_GLOBS[@]}"
+  search 'gzip\.NewReader\(|flate\.NewReader\(|zlib\.NewReader\(' "25-DECOMPRESSION-CAP-CHECK" "${GO_GLOBS[@]}"
 fi
 
 # ============================================================================
@@ -290,6 +342,33 @@ if want rust; then
   # Memory safety: every hit needs a // SAFETY: justification and review
   search '\bunsafe\s*(\{|fn|impl)|mem::transmute|from_raw_parts|get_unchecked|set_len\(|assume_init|static\s+mut\b' "MEM-UNSAFE" "${RS_GLOBS[@]}"
   } | grep -Ev '/(tests|benches|examples|fuzz)/|_test\.rs:|/build\.rs:' 
+  # 21-25
+  search 'samael|\bkid\b.*(format!|join)' "21-SAML-JWT-CHECK" "${RS_GLOBS[@]}" "Cargo.toml"
+  search 'header::HOST|TypedHeader<Host>|\bHost\(|x-forwarded-host' "22-HOST-HEADER" "${RS_GLOBS[@]}"
+  search 'WebSocketUpgrade|ws::start\(|actix_ws::handle' "23-WEBSOCKET-CHECK-ORIGIN" "${RS_GLOBS[@]}"
+  search 'AllowOrigin::mirror_request|allow_origin\(\s*AllowOrigin::predicate|allowed_origin_fn' "23-CORS-REFLECT" "${RS_GLOBS[@]}"
+  search 'tonic_reflection' "24-DEBUG-SURFACE-IN-PROD" "${RS_GLOBS[@]}"
+  search 'DefaultBodyLimit::disable|fancy_regex' "25-RESOURCE-LIMIT-CHECK" "${RS_GLOBS[@]}"
+  search 'zip::ZipArchive|tar::Archive|\.unpack\(' "14-ZIP-SLIP-CHECK" "${RS_GLOBS[@]}"
+fi
+
+# ============================================================================
+# Cross-language API surface: GraphQL and gRPC config (category 24).
+# Patterns are framework names, so they cannot cross-label between languages.
+# ============================================================================
+API_GLOBS=()
+case "$ONLY_LANG" in
+  "")                           API_GLOBS=("${JS_GLOBS[@]}" "${PY_GLOBS[@]}" "${EX_GLOBS[@]}" "${GO_GLOBS[@]}" "${RS_GLOBS[@]}") ;;
+  node|typescript|react|solidjs) API_GLOBS=("${JS_GLOBS[@]}") ;;
+  python) API_GLOBS=("${PY_GLOBS[@]}") ;;
+  elixir) API_GLOBS=("${EX_GLOBS[@]}") ;;
+  go)     API_GLOBS=("${GO_GLOBS[@]}") ;;
+  rust)   API_GLOBS=("${RS_GLOBS[@]}") ;;
+esac
+if [ ${#API_GLOBS[@]} -gt 0 ]; then
+  search 'introspection\s*[:=]\s*(true|True)|graphiql\s*[:=]\s*(true|True)|playground\s*[:=]\s*(true|True)|allowBatchedHttpRequests\s*:\s*true|csrfPrevention\s*:\s*false' "24-GRAPHQL-CONFIG" "${API_GLOBS[@]}"
+  search 'new ApolloServer\(|createYoga\(|graphqlHTTP\(|mercurius|strawberry\.Schema\(|graphene\.Schema\(|use Absinthe\.Schema|handler\.NewDefaultServer\(|async_graphql::Schema' "24-GRAPHQL-CHECK-LIMITS" "${API_GLOBS[@]}"
+  search 'grpc_reflection|@grpc/reflection|ReflectionService' "24-DEBUG-SURFACE-IN-PROD" "${API_GLOBS[@]}"
 fi
 
 # ============================================================================
