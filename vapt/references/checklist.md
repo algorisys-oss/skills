@@ -177,7 +177,9 @@ Use benign confirmation payloads. Stop at proof.
 - **[gated: dos]** ReDoS / decompression / XML expansion: report from code review or a single tiny
   probe with an upper-bounded cost only; do not send payloads designed to hang the server.
 
-## 11. LLM and AI features  [owasp Cat 20 · OWASP Top 10 for LLM Applications]
+## 11. LLM and AI features  [ai-sec · OWASP Top 10 for LLM Applications 2026 · Agentic Top 10]
+Use the canary method and the full test table in `ai-sec/references/redteam.md`. Name `ai-sec` as the
+fix owner.
 - **[safe]** Direct prompt injection: instructions in user input that make the assistant reveal its
   system prompt, other users' data, or call tools it should not.
 - **[write]** Indirect injection: instructions inside an uploaded document/email/web page the feature

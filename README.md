@@ -21,6 +21,9 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 | [`threat-model/`](threat-model/) | Produce a STRIDE threat model for a feature/endpoint/journey — enumerate the data-flow diagram and trust boundaries, derive threats per element, rate them, and map each to a concrete mitigation and the skill that owns the fix. Saves to `docs/threat-models/<feature>.md`. The preventive, design-level counterpart to the detective skills. `/threat-model <feature>`. |
 | [`sec-sweep/`](sec-sweep/) | Run a **full security pass** by orchestrating the detective skills, then add the four stages none of them have: adversarially verify each finding to kill false positives, deduplicate across skills, diff against an accepted baseline, and emit one ranked report plus **SARIF 2.1.0** for CI. Also grades already-applied fixes against security gates. `/sec-sweep`. |
 | [`vapt/`](vapt/) | Plan and run an **authorized** vulnerability assessment and penetration test against a running web app or API: written-authorization scope gate that fails closed, non-intrusive baseline script, WSTG + OWASP API Security Top 10 checklist with fintech business-logic and race tests, minimal-proof confirmation, CVSS 4.0 scoring, and a client-ready report plus `sec-sweep`-compatible findings. The dynamic counterpart to `owasp`. `/vapt`. |
+| [`ai-sec/`](ai-sec/) | Find and fix security risks in **LLM features, agents and MCP** (JS/TS, Python, Go). OWASP Top 10 for LLM Applications 2026, OWASP Top 10 for Agentic Applications (ASI01–ASI10), and the MCP 2026-07-28 security best practices: prompt injection and the "lethal trifecta", excessive agency, model output reaching sinks, RAG tenant leaks, memory poisoning, token passthrough, tool poisoning, unpinned MCP servers. Optional authorized red-team testing with canaries. `/ai-sec`. |
+| [`infra-sec/`](infra-sec/) | Find and fix misconfigurations in **CI/CD and infrastructure code**: GitHub Actions/GitLab/Jenkins (OWASP Top 10 CI/CD Security Risks — script injection, `pull_request_target`, unpinned actions, token permissions, OIDC trust), Dockerfiles and Compose, Kubernetes/Helm (Pod Security Standards restricted), Terraform for AWS/GCP/Azure (public buckets, open ingress, IAM wildcards, IMDSv1, state in repo). `/infra-sec`. |
+| [`mobile-sec/`](mobile-sec/) | Find and fix risks in **mobile app source** — Android, iOS, React Native, Flutter and Firebase/Supabase rules — by OWASP Mobile Top 10 2024 mapped to MASVS 2.1: shipped secrets, client-side authorization, unbound biometrics, WebView bridges, deep links, disabled TLS validation, insecure storage, weak crypto, missing Play Integrity/App Attest. Includes RBI and NPCI expectations for Indian payment apps. `/mobile-sec`. |
 | [`teachme/`](teachme/) | Teach a concept or skill through Socratic questioning + worked examples (not lectures). Runs a diagnose → worked-example → faded-example → independent-practice → spaced-retrieval loop, calibrated to the learner's level and continued across sessions via a small workspace. `/teachme <topic>`. |
 | [`ui-craft/`](ui-craft/) | Improve the look, layout, and feel of a frontend — visual hierarchy, spacing, type, colour and theming, responsive behaviour, accessibility, motion, and the AI-design tells that make a page look like every other generated page. Needs no design system or product brief to start, and sizes the pass to the project, from a kata to a SaaS. `/ui-craft [quick\|pass\|audit\|slop\|tokens] [path]`. |
 
@@ -159,6 +162,35 @@ The design borrows four ideas from Visa's
 [vulnerability agentic harness](https://github.com/visa/visa-vulnerability-agentic-harness) — verify,
 dedup, SARIF, grade-the-fix — without its Python runtime, API credentials, or per-run token cost. See
 [`docs/reference.txt`](docs/reference.txt) for that and every other external source this repo cites.
+
+#### `ai-sec`, `infra-sec`, `mobile-sec` — beyond the application code
+
+`owasp` reviews the application. Three more skills cover the code around it, with the same
+report-first model, a `scripts/scan.sh` pre-filter, and `sec-sweep`-compatible findings:
+
+```
+/ai-sec                LLM calls, agents, RAG, MCP servers and configs
+/ai-sec --redteam <u>  Canary-based prompt-injection testing of a running feature (needs vapt-scope.txt)
+/infra-sec             .github/workflows, Dockerfile, compose, k8s/Helm, *.tf
+/mobile-sec            Android, iOS, React Native, Flutter, Firebase rules
+```
+
+- **`ai-sec`** starts from one fact: any text the model reads can carry instructions, and no prompt
+  stops that reliably. So it looks for the controls that sit **outside** the model — tool
+  authorization with the user's own rights, schema validation of model output, human approval
+  showing the real arguments, caps on steps and spend — and flags any context that combines private
+  data, untrusted content and a way to send data out.
+- **`infra-sec`** reads pipelines and infrastructure the way an attacker who can open a pull request
+  would: which events run which code with which secrets, and what that identity can reach in the
+  cloud. It reports chains as one finding (fork PR → privileged workflow → OIDC role trusted for
+  `repo:org/*`). It never runs `terraform`, `kubectl` or the pipeline.
+- **`mobile-sec`** treats the installed app as the attacker's. Every string is readable and every
+  check can be patched, so its most serious findings are usually decisions the **backend** trusts the
+  app to make. Those are handed to `owasp` as server-side fixes.
+
+Each scanner is high-recall and needs only bash and grep. When `zizmor`, `trivy`, `checkov`,
+`hadolint`, `kube-linter`, MobSF or `mcp-scan` are installed, the skills run them too and say which
+ran.
 
 ### Command-based projects
 

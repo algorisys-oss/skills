@@ -63,6 +63,20 @@ when the fix is a human decision rather than code. Use this table to fill the *m
 | Business-logic abuse (refund>paid, neg qty, coupon stack) | Enforce invariants server-side; limits/velocity | design/process (+ tests) |
 | Compliance exposure from the flow | Map to controls | `regtech` |
 
+## AI, pipeline and client threats
+| Threat | Mitigation | Owner |
+|---|---|---|
+| Prompt injection steers an LLM feature or agent (direct or via documents, email, RAG, tool output) | Controls outside the model: tool authz with the user's rights, output schema validation, human approval, no private-data + untrusted-input + egress in one context | `ai-sec` LLM01/ASI01 |
+| Agent acts beyond the task (refund, limit change, data export) | Narrow tools, per-user credentials, approval showing the structured action, caps outside the model | `ai-sec` LLM03/ASI02/ASI03 |
+| Malicious or changed MCP server / tool definition | Pin versions and definition hashes, re-approve on change, sandbox | `ai-sec` ASI04/MCP |
+| Fork PR or issue text runs code in CI with secrets | No PR-head checkout in privileged workflows, `env:` for event fields, least-privilege `GITHUB_TOKEN` | `infra-sec` CICD-SEC-4/5 |
+| CI identity assumes a production cloud role | OIDC trust bound to repo + environment + branch; deploy approvals | `infra-sec` CLOUD-OIDC |
+| Public bucket / open database / IMDSv1 SSRF to credentials | Public-access blocks, private endpoints, IMDSv2 | `infra-sec` CLOUD-* |
+| Container escape to host | Non-root, no privileged, no runtime socket, restricted Pod Security | `infra-sec` CONTAINER/K8S |
+| Tampered or instrumented mobile client forges requests | Server-side enforcement of every decision; Play Integrity / App Attest verified on the server | `mobile-sec` M3/M7 + `owasp` A01 |
+| Tokens or PIN read from a lost or rooted device | Keystore/Keychain-backed storage, biometric bound to a key | `mobile-sec` M9/M3 |
+| Traffic interception on the device | TLS validation, no cleartext, pinning with backup pins | `mobile-sec` M5 |
+
 ## Using this table
 - Prefer a **code** owner where one exists — it makes the threat fixable now; offer to run that skill.
 - Mark **design/process** threats clearly: they need an architecture or policy decision (auth model,

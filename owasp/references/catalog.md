@@ -175,7 +175,9 @@ For internal/external AI/ML integrations: **prompt injection** (untrusted conten
 LLM), **insecure output handling** (model output used in SQL/shell/HTML/`eval` without
 validation), **SSRF/tool abuse via agents**, training-data/PII leakage, no rate/cost limits,
 over-trusting model output for KYC decisions without human review. Maps to the OWASP Top 10 for
-LLM Applications. See `domain-kyc-aiml.md`. **Severity: Varies, often High.**
+LLM Applications 2026 and the OWASP Top 10 for Agentic Applications. See `domain-kyc-aiml.md` for the
+summary; the **`ai-sec` skill** owns the deep review (agents, MCP, RAG tenancy, red-team testing).
+**Severity: Varies, often High.**
 
 ### 21 — Auth Protocol Flaws (OAuth 2.x / OIDC / SAML / JWT)
 The protocol is sound; the integration is not. **OAuth/OIDC:** `redirect_uri` matched by prefix or

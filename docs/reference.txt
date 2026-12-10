@@ -10,7 +10,7 @@ Skills in this repo are self-contained: nothing here is fetched at runtime and
 no skill requires network access. These links exist so a reader can check a
 claim, and so a maintainer knows what to re-read when a standard is revised.
 
-Last reviewed: 2026-07-31
+Last reviewed: 2026-12-10
 
 
 --------------------------------------------------------------------------------
@@ -95,10 +95,61 @@ OWASP Application Security Verification Standard (ASVS)
   https://owasp.org/www-project-application-security-verification-standard/
   Verification-requirement depth behind several owasp/ checks.
 
-OWASP Top 10 for Large Language Model Applications
-  https://owasp.org/www-project-top-10-for-large-language-model-applications/
-  Basis for the prompt-injection / insecure-output-handling / PII-to-LLM checks.
-  Referred to in: owasp/references/domain-kyc-aiml.md
+OWASP Top 10 for LLM Applications 2026 (OWASP GenAI Security Project)
+  https://genai.owasp.org/
+  LLM01–LLM10, released August 2026. Same ten risk areas as 2025, reordered
+  and with new ids (e.g. Excessive Agency 06 -> 03, Improper Output Handling
+  05 -> 10, System Prompt Leakage renamed Hidden Context Exposure). ai-sec
+  maps 2025 ids to 2026 ids.
+  Referred to in: ai-sec/references/llm-top10.md, owasp/references/domain-kyc-aiml.md
+
+OWASP Top 10 for Agentic Applications 2026
+  https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/
+  ASI01–ASI10, published 9 December 2025.
+  Referred to in: ai-sec/references/agentic.md
+
+OWASP Agent Control Standard (ACS)
+  https://genai.owasp.org/resource/agent-control-standard-acs/
+  Runtime policy hooks for agent platforms; joined the GenAI Security Project
+  in September 2026. Context for where agent fixes are enforced.
+  Referred to in: ai-sec/references/agentic.md
+
+Model Context Protocol — Security Best Practices (protocol version 2026-07-28)
+  https://modelcontextprotocol.io/specification/draft/basic/security_best_practices
+  Token passthrough, confused deputy, SSRF, state-handle hijacking, local
+  server compromise, URL validation, scope minimisation. 2026-07-28 deprecates
+  Dynamic Client Registration in favour of Client ID Metadata Documents.
+  Referred to in: ai-sec/references/mcp.md
+
+OWASP MCP Security Cheat Sheet
+  https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html
+  Tool poisoning, rug pulls, tool shadowing, host-side data minimisation.
+  Referred to in: ai-sec/references/mcp.md
+
+OWASP Top 10 CI/CD Security Risks
+  https://owasp.org/www-project-top-10-ci-cd-security-risks/
+  CICD-SEC-1..10. infra-sec's CICD* rule ids use these numbers.
+  Referred to in: infra-sec/references/cicd.md
+
+Kubernetes Pod Security Standards
+  https://kubernetes.io/docs/concepts/security/pod-security-standards/
+  The "restricted" profile is infra-sec's target for manifests.
+  Referred to in: infra-sec/references/containers-k8s.md
+
+CIS Benchmarks (Docker, Kubernetes, AWS, GCP, Azure)
+  https://www.cisecurity.org/cis-benchmarks
+  Baseline behind the container and cloud checks.
+  Referred to in: infra-sec/
+
+OWASP Mobile Top 10 (2024)
+  https://owasp.org/www-project-mobile-top-10/
+  M1–M10. mobile-sec's rule ids start with these.
+  Referred to in: mobile-sec/
+
+OWASP MASVS v2.1 and MASTG
+  https://mas.owasp.org/
+  Mobile control standard (8 groups, 24 controls) and its testing guide.
+  Referred to in: mobile-sec/references/masvs.md
 
 OWASP Cheat Sheet Series
   https://cheatsheetseries.owasp.org/
@@ -189,7 +240,14 @@ India
 
   RBI Master Direction on Digital Payment Security Controls
     https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx
-    Security baseline, audit trails of access to critical systems.
+    Security baseline, audit trails of access to critical systems; mobile app
+    controls (device binding, root/jailbreak detection, anti-tampering).
+    Referred to in: regtech/, mobile-sec/references/masvs.md
+
+  CERT-In Directions under section 70B(6) of the IT Act (28 April 2022)
+    https://www.cert-in.org.in/
+    Incident reporting within 6 hours; 180-day log retention within India.
+    Referred to in: infra-sec/references/cloud-iac.md, vapt/references/engagement.md
 
   RBI Master Direction — KYC
     https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx
@@ -237,6 +295,35 @@ mix deps.audit     https://github.com/mirego/mix_audit
 mix hex.audit      https://hexdocs.pm/hex/Mix.Tasks.Hex.Audit.html
 sobelow            https://github.com/nccgroup/sobelow
   Referred to in: owasp/SKILL.md step 3 (A06 vulnerable components)
+
+Pipeline, container and cloud (infra-sec)
+zizmor             https://github.com/zizmorcore/zizmor
+actionlint         https://github.com/rhysd/actionlint
+hadolint           https://github.com/hadolint/hadolint
+trivy              https://github.com/aquasecurity/trivy   (tfsec is now part of it)
+checkov            https://github.com/bridgecrewio/checkov
+kube-linter        https://github.com/stackrox/kube-linter
+kubescape          https://github.com/kubescape/kubescape
+gitleaks           https://github.com/gitleaks/gitleaks
+trufflehog         https://github.com/trufflesecurity/trufflehog
+OpenSSF Scorecard  https://github.com/ossf/scorecard
+  Referred to in: infra-sec/SKILL.md step 2
+
+AI and MCP (ai-sec)
+mcp-scan           https://github.com/invariantlabs-ai/mcp-scan
+modelscan          https://github.com/protectai/modelscan
+promptfoo          https://github.com/promptfoo/promptfoo
+garak              https://github.com/NVIDIA/garak
+PyRIT              https://github.com/Azure/PyRIT
+  Referred to in: ai-sec/references/mcp.md, ai-sec/references/redteam.md
+
+Mobile (mobile-sec)
+MobSF              https://github.com/MobSF/Mobile-Security-Framework-MobSF
+Frida              https://frida.re/
+objection          https://github.com/sensepost/objection
+Play Integrity API https://developer.android.com/google/play/integrity
+App Attest         https://developer.apple.com/documentation/devicecheck
+  Referred to in: mobile-sec/references/platforms.md, mobile-sec/references/masvs.md
 
 
 --------------------------------------------------------------------------------

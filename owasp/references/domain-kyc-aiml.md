@@ -4,7 +4,10 @@ Stack-agnostic checks specific to onboarding journeys, video KYC, workflow & rul
 internal/external AI/ML integrations. These rarely show up in a grep — find them by reasoning
 about data flow, trust boundaries, and state. Apply alongside the language references.
 
-## Category 20 — AI/ML integration security (OWASP LLM Top 10)
+## Category 20 — AI/ML integration security (OWASP LLM Top 10 2026)
+
+This is the summary. For agents, MCP servers and clients, RAG tenancy, the 2025→2026 ID mapping and
+authorized red-team testing, use the `ai-sec` skill, which owns these findings in `sec-sweep`.
 
 ### LLM01 Prompt injection
 - **Risk:** untrusted content (user message, uploaded doc, KYC field, web page, tool output)
@@ -15,31 +18,31 @@ about data flow, trust boundaries, and state. Apply alongside the language refer
   as untrusted; least-privilege tools; human approval for consequential actions; do not let a
   document's contents grant itself privileges in a KYC decision.
 
-### LLM02 Insecure output handling
+### LLM10 Improper output handling (LLM05 in 2025)
 - **Risk:** model output used directly in SQL, shell, HTML, `eval`, file paths, or as an authz
   decision.
 - **Fix:** validate/parse model output against a strict schema before use; apply the same
   injection defenses (parameterize, encode, allowlist) as for any untrusted input. Never `eval`
   or `dangerouslySetInnerHTML` model output without sanitization.
 
-### LLM / agent SSRF & tool abuse
+### LLM03 Excessive agency: agent SSRF and tool abuse
 - **Risk:** an agent with an HTTP/fetch tool can be steered to hit internal services or cloud
   metadata.
 - **Fix:** apply A01 SSRF controls to every agent tool; allowlist domains; sandbox code-exec tools.
 
-### Sensitive data & PII leakage
+### LLM02 Sensitive information disclosure
 - **Risk:** sending full KYC/PII (PAN, Aadhaar, passport, biometrics) to an external LLM provider;
   PII captured in prompt/response logs and training pipelines.
 - **Fix:** minimize and redact PII before external calls; prefer providers with no-retention /
   zero-data-retention terms; do not log full prompts containing PII; document the data-flow and
   legal basis.
 
-### Over-reliance on model decisions
+### LLM07 Misinformation: over-reliance on model decisions
 - **Risk:** auto-approving KYC / fraud / eligibility from a model with no human review or audit.
 - **Fix:** human-in-the-loop for adverse or high-value decisions; log model version, inputs
   (redacted), and rationale for every automated decision (ties to A09).
 
-### Cost / abuse limits
+### LLM06 Unbounded consumption
 - **Risk:** no rate or token/cost limits on LLM endpoints → financial DoS.
 - **Fix:** per-user rate and spend limits; timeouts; circuit breakers.
 

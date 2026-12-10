@@ -36,6 +36,12 @@ column 3; the others are folded into its `DESCRIPTION` as annotations.
 | Missing audit record for a sensitive op | `audit-trail` | Nobody else covers it |
 | Mutable / tamper-evident-less audit store | `audit-trail` | Same |
 | Broken access control on an endpoint | `owasp` | A01 is the vulnerability; see step 3 for the audit-trail interaction |
+| Model output reaching SQL/shell/HTML in LLM code | `ai-sec` | The fix starts with schema-validating the output; `owasp` annotates with the sink's injection category |
+| Prompt injection, excessive agency, agent/MCP risks | `ai-sec` | `owasp` Cat 20 is only a summary that points to it |
+| Anything in a CI workflow, Dockerfile, Compose, Kubernetes or Terraform file | `infra-sec` | Includes the `owasp` A03 CI rules (unpinned actions, `curl \| sh`) when they hit a pipeline file |
+| Vulnerable dependency or missing lockfile | `owasp` | A03; `infra-sec` and `mobile-sec` annotate only |
+| Anything in mobile app source, manifests, plists or Firebase rules | `mobile-sec` | Hard-coded secrets there too: the fix is rotation and a backend proxy, which `mobile-sec` describes |
+| Client-side check in a mobile app that the backend does not re-enforce | `owasp` | The fix is on the server (A01); `mobile-sec` annotates with the client location |
 | Threat with no implemented mitigation | `threat-model` | Design-level; keep `LINE = 0` |
 | Dynamic `vapt` finding at the same code location as a static one | the static skill | It owns the fix; the vapt proof sets the verdict to `confirmed` and is cited in the description |
 | Dynamic `vapt` finding with no code location | `vapt` | Keep the asset URL as `FILE`, `LINE = 0`; hand to the skill named in its `Fix owner` |

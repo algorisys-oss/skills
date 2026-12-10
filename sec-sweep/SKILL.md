@@ -1,6 +1,6 @@
 ---
 name: sec-sweep
-description: Run a full security pass over a repo by orchestrating the detective skills (owasp, pii-guard, money-safety, audit-trail, resilience, regtech), then adversarially verify each finding to kill false positives, deduplicate across skills, diff against an accepted baseline, and emit one ranked report plus SARIF 2.1.0 for CI. Also grades already-applied fixes against security gates. Use when the user asks to "run sec-sweep", "full security sweep", "run all the security skills", "verify these findings", "are these findings real", "check for false positives", "emit SARIF", "security baseline", "validate these fixes", "security gate for CI", or invokes /sec-sweep. Built for banking/NBFC/fintech/ecommerce repos.
+description: Run a full security pass over a repo by orchestrating the detective skills (owasp, pii-guard, money-safety, audit-trail, resilience, regtech, ai-sec, infra-sec, mobile-sec), then adversarially verify each finding to kill false positives, deduplicate across skills, diff against an accepted baseline, and emit one ranked report plus SARIF 2.1.0 for CI. Also grades already-applied fixes against security gates. Use when the user asks to "run sec-sweep", "full security sweep", "run all the security skills", "verify these findings", "are these findings real", "check for false positives", "emit SARIF", "security baseline", "validate these fixes", "security gate for CI", or invokes /sec-sweep. Built for banking/NBFC/fintech/ecommerce repos.
 user-invocable: true
 ---
 
@@ -10,7 +10,7 @@ The layer above the detective skills. It does not scan for anything itself — i
 skills that do, then adds the four stages none of them have: adversarial verification, cross-skill
 deduplication, a findings baseline, and machine-readable output.
 
-The problem it solves: running six security skills over one repo produces six reports, overlapping
+The problem it solves: running nine security skills over one repo produces nine reports, overlapping
 findings, no way to tell a new issue from one accepted six months ago, and a false-positive rate that
 gets the whole report ignored. This produces **one ranked list of findings that survived an attempt
 to refute them**, plus a SARIF file CI can gate on.
@@ -52,7 +52,8 @@ set**. `--verify`, `--sarif`, `--validate`, and `--baseline-update` operate on a
 
 ### 1. Scope and select skills
 Detect languages and domain (manifests: `package.json`, `pyproject.toml`/`requirements.txt`,
-`mix.exs`, `go.mod`). Then pick the detective skills that can actually find something here — running
+`mix.exs`, `go.mod`, `Cargo.toml`), plus LLM/agent/MCP code, pipeline and infrastructure files, and
+mobile app projects. Then pick the detective skills that can actually find something here — running
 `money-safety` on a static site wastes a pass and dilutes the report:
 
 | Run | When |
@@ -63,6 +64,9 @@ Detect languages and domain (manifests: `package.json`, `pyproject.toml`/`requir
 | `audit-trail` | Money movement, KYC/AML decisions, role/limit changes, auth, data export |
 | `resilience` | Outbound integrations — gateway, UPI/NPCI, bureau, KYC vendor, any HTTP client |
 | `regtech` | Regulated data — cardholder, KYC/PII, cross-border |
+| `ai-sec` | Any LLM provider SDK, agent framework, vector store, MCP server or MCP config file |
+| `infra-sec` | CI workflows, Dockerfiles/Compose, Kubernetes/Helm, Terraform/OpenTofu or cloud policy files |
+| `mobile-sec` | Android, iOS, React Native or Flutter app source, or Firebase/Supabase rules |
 | `vapt` | **Never auto-run.** Only when the user supplies a running target and a valid `vapt-scope.txt`; otherwise import an existing `vapt-report/*/findings.tsv`. A vapt proof turns a matching static finding `confirmed` |
 
 State which you ran and which you skipped, with the reason. Never imply coverage you did not perform.
@@ -99,7 +103,7 @@ Fingerprints are derived from the rule id, file, and normalised source-line text
 number — so a finding keeps its identity when code moves above it.
 
 ### 5. Deduplicate across skills
-Six skills will flag the same line. Collapse them per `references/dedup.md`: group by location, pick
+Several skills will flag the same line. Collapse them per `references/dedup.md`: group by location, pick
 the owning skill, fold the others in as annotations, reconcile severity to the highest.
 
 The trap that file exists to prevent: **not everything on the same line is a duplicate.** A missing
@@ -185,5 +189,6 @@ stops matching while the data flow is unchanged.
 - `scripts/fingerprint.sh` — stable finding identity (POSIX shell + sha1).
 - `scripts/baseline.sh` — NEW/KNOWN/FIXED triage; exits 1 on new findings, for CI.
 - `scripts/sarif.sh` — deterministic SARIF 2.1.0 emitter (POSIX awk; no jq, no Python).
-- Sibling skills: `owasp`, `pii-guard`, `money-safety`, `audit-trail`, `resilience`, `regtech`
-  (detection + fixes), `threat-model` (design-level prioritisation).
+- Sibling skills: `owasp`, `pii-guard`, `money-safety`, `audit-trail`, `resilience`, `regtech`,
+  `ai-sec`, `infra-sec`, `mobile-sec` (detection + fixes), `threat-model` (design-level
+  prioritisation), `vapt` (dynamic proof).

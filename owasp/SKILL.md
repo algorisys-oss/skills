@@ -132,6 +132,9 @@ Apply the smallest correct fix per the language reference, preferring framework-
 - This skill finds **common, pattern-detectable** issues and reasons about high-value design gaps.
   It is not a penetration test or a substitute for a security audit of auth/crypto-critical code —
   say so when the code under review is in that class. For a dynamic test of a running app, use `vapt`.
+- Deeper sibling reviews: `ai-sec` (LLM features, agents, MCP), `infra-sec` (CI/CD, containers,
+  Kubernetes, Terraform; owns pipeline-file hits of the A03 CI rules), `mobile-sec` (Android, iOS,
+  React Native, Flutter).
 - Heuristics produce false positives and miss novel/logic-only bugs. Always confirm in context;
   always disclose what was and was not covered.
 - Operate in a defensive posture: identify and remediate. Do not produce working exploits beyond a
