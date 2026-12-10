@@ -203,6 +203,7 @@ ran.
 | File | What it is |
 |------|------------|
 | [`docs/reference.txt`](docs/reference.txt) | Every external standard, tool, framework, and prior-art project these skills cite, with a canonical link — OWASP, CWE, STRIDE, SARIF/CVSS, PCI-DSS/GDPR/SOC2, RBI/DPDP/NPCI/SEBI/AA, the optional ecosystem auditors, and the frameworks named in fix guidance. Nothing in it is a runtime dependency. |
+| [`LOOPS.md`](LOOPS.md) | Engineering principles and agent loops: 40 rules in 7 tiers for working with a coding agent — read before writing, scope lock, verification before claiming done, debugging, and the loop architecture for running an agent autonomously without drifting into low-quality output. A system prompt you can paste into any agent; not a skill, so `install.sh` skips it. |
 
 ## Install
 
