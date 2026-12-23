@@ -106,6 +106,10 @@ scripts/scan.sh . --lang go      # whole repo, Go patterns only
 scripts/scan.sh --diff           # changed files only (needs a git repo)
 ```
 
+After changing any scanner, run `tests/scan-modes.sh` from the repo root. It checks `--diff` and
+`--staged` for every scanner (untracked files, runs from a subdirectory, `dev` as the base) and
+exits 1 on any failure.
+
 ## Next steps / open ideas (none are blocking)
 
 - **If git not yet initialized:** `cd /home/rajesh/lab/skills && git init -b main && git add -A &&

@@ -331,6 +331,10 @@ Skills in this repo follow the Claude Code skill-development guidance:
   to bundled resources rather than inlining everything.
 - **`references/`** holds detailed material loaded on demand (catalogs, per-language tables).
 - **`scripts/`** holds deterministic, executable helpers (e.g. `owasp/scripts/scan.sh`).
+- **`tests/scan-modes.sh`** checks that every `scripts/scan.sh` finds changed files in `--diff` and
+  `--staged` mode: new untracked files, a run from a subdirectory, and `dev` rather than `main` as
+  the base. It writes its fixture to a temp directory, so no vulnerable samples live in the repo.
+  Run it after changing any scanner, and a new skill's scanner is picked up on its own.
 
 ### Add a new skill
 
