@@ -12,7 +12,7 @@ each finding in context and fix it when asked.
 
 The idiom catalog, with IDs, the smell, the idiomatic form and why, lives in
 `references/catalog.md`. Which standard-library features each Go version allows lives in
-`references/versions.md`.
+`references/versions.md`. The standard golangci-lint config lives in `references/lints.md`.
 
 ## Default behavior
 
@@ -36,8 +36,10 @@ The idiom catalog, with IDs, the smell, the idiomatic form and why, lives in
 ## Workflow
 
 ### 1. Read the setup
-Read `go.mod` (the `go` and `toolchain` lines, the web framework, the database driver), any
-`.golangci.yml`, and the package layout. Note whether Fiber is v2 or v3: the request context is
+Read `go.mod` (the `go` and `toolchain` lines, the web framework, the database driver), the
+`.golangci.yml`, and the package layout. Compare the `.golangci.yml` with the standard one in
+`references/lints.md`. A missing config, or one that disables a linter the standard enables, is a
+finding of its own (G-LINT-01), because the later checks lean on it. Note whether Fiber is v2 or v3: the request context is
 `c.UserContext()` in v2 and `c.Context()` in v3.
 
 ### 2. Run the tools
@@ -47,7 +49,7 @@ Run these and keep their output. Don't change config to make them pass.
 gofmt -l .                  # must print nothing
 go vet ./...
 go test -race ./...
-golangci-lint run           # if installed; uses .golangci.yml when present
+golangci-lint run --uniq-by-line=false   # v2, if installed
 staticcheck ./...           # if installed and golangci-lint isn't
 govulncheck ./...           # if installed
 ```
@@ -80,6 +82,8 @@ Read the code around every hit, then read the files in scope for what no grep fi
 7. **Naming and docs** (G-NAME). MixedCaps, initialisms, no stutter, no `Get` prefix.
 8. **Tests** (G-TEST). Table-driven, `t.Run` with the rule ID, `-race`, no sleeps.
 9. **Modern Go** (G-MOD). The version-appropriate form from `references/versions.md`.
+10. **Lint setup** (G-LINT). The config matches `references/lints.md`; every `//nolint` names a
+    linter and says why.
 
 ### 5. Report
 Lead with one line: how many findings at each level, and whether gofmt, vet, the linters and the
@@ -116,4 +120,5 @@ snippet. Say when the scope was narrowed. Never imply a full review you didn't d
 
 - `references/catalog.md`: the idiom catalog with IDs, smells, fixes and reasons.
 - `references/versions.md`: standard-library features by Go version, and what each replaces.
+- `references/lints.md`: the standard `.golangci.yml` and what it can't check.
 - `scripts/scan.sh`: the grep pre-filter.
