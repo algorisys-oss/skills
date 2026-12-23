@@ -42,10 +42,19 @@ trap 'rm -f "$FILES_TMP"' EXIT
 
 # In diff/staged mode, and when TARGET is a single file, search an explicit file list.
 # Relative paths get a "./" prefix so globs like "*/.github/workflows/*" match them.
+# git prints paths relative to the repo root, so work from there.
+if [ "$MODE" != "path" ]; then
+  cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 0
+fi
+
 case "$MODE" in
   diff)
     { git diff --name-only --diff-filter=ACMR HEAD 2>/dev/null
-      base="$(git merge-base HEAD origin/HEAD 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)"
+      git ls-files --others --exclude-standard 2>/dev/null
+      base=""
+      for b in origin/dev dev origin/HEAD origin/main main; do
+        base="$(git merge-base HEAD "$b" 2>/dev/null)" && [ -n "$base" ] && break
+      done
       [ -n "$base" ] && git diff --name-only --diff-filter=ACMR "$base"...HEAD 2>/dev/null
     } | sort -u | sed 's|^|./|' > "$FILES_TMP"
     ;;

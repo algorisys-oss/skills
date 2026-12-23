@@ -43,10 +43,19 @@ fi
 FILES_TMP="$(mktemp)"
 trap 'rm -f "$FILES_TMP"' EXIT
 
+# git prints paths relative to the repo root, so work from there.
+if [ "$MODE" != "path" ]; then
+  cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 0
+fi
+
 case "$MODE" in
   diff)
     git diff --name-only --diff-filter=ACMR HEAD 2>/dev/null > "$FILES_TMP" || true
-    base="$(git merge-base HEAD origin/HEAD 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)"
+    git ls-files --others --exclude-standard 2>/dev/null >> "$FILES_TMP" || true
+    base=""
+    for b in origin/dev dev origin/HEAD origin/main main; do
+      base="$(git merge-base HEAD "$b" 2>/dev/null)" && [ -n "$base" ] && break
+    done
     [ -n "$base" ] && git diff --name-only --diff-filter=ACMR "$base"...HEAD 2>/dev/null >> "$FILES_TMP"
     sort -u "$FILES_TMP" -o "$FILES_TMP"
     ;;
@@ -90,7 +99,7 @@ search() {
     done
     [ ${#matched[@]} -eq 0 ] && return 0
     if [ "$ENGINE" = "rg" ]; then
-      rg --no-heading --line-number --color never -i -e "$pattern" "${matched[@]}" 2>/dev/null
+      rg --no-heading --with-filename --line-number --color never -i -e "$pattern" "${matched[@]}" 2>/dev/null
     else
       grep -EnHi -e "$pattern" "${matched[@]}" 2>/dev/null
     fi
