@@ -121,6 +121,14 @@ cite it instead of restating it. Sources: Effective Go, Go Code Review Comments,
 | G-TEST-06 | M | `t.Skip()` with no reason, or a test that can't fail | Fix or delete it | Skipped tests hide bugs. |
 | G-TEST-07 | S | Tests not run with `-race` | `go test -race ./...` | Races are invisible otherwise. |
 
+## G-LINT: lint setup
+
+| ID | Lvl | Smell | Idiomatic | Why |
+|---|---|---|---|---|
+| G-LINT-01 | M | No `.golangci.yml`, or one that disables a linter the standard in `lints.md` enables | Use the standard config | The other checks lean on it. |
+| G-LINT-02 | M | Bare `//nolint`, or `//nolint:x` without a reason (`nolintlint`) | `//nolint:errcheck // Close on a read-only file can't lose data` | A silenced linter is still a problem; the reason is what the reviewer checks. |
+| G-LINT-03 | S | `//nolint` used to get past `errcheck`, `forbidigo` or `wrapcheck` in a request path | Handle the error or wrap it | Those are the rules the lint exists for. |
+
 ## G-MOD: modern Go
 
 Use `references/versions.md`. A finding here is always **S** or **N**, and only when the `go` line
