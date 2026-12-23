@@ -26,6 +26,8 @@ in context; the body loads when the skill triggers; `references/` and `scripts/`
 | [`mobile-sec/`](mobile-sec/) | Find and fix risks in **mobile app source** — Android, iOS, React Native, Flutter and Firebase/Supabase rules — by OWASP Mobile Top 10 2024 mapped to MASVS 2.1: shipped secrets, client-side authorization, unbound biometrics, WebView bridges, deep links, disabled TLS validation, insecure storage, weak crypto, missing Play Integrity/App Attest. Includes RBI and NPCI expectations for Indian payment apps. `/mobile-sec`. |
 | [`teachme/`](teachme/) | Teach a concept or skill through Socratic questioning + worked examples (not lectures). Runs a diagnose → worked-example → faded-example → independent-practice → spaced-retrieval loop, calibrated to the learner's level and continued across sessions via a small workspace. `/teachme <topic>`. |
 | [`ui-craft/`](ui-craft/) | Improve the look, layout, and feel of a frontend — visual hierarchy, spacing, type, colour and theming, responsive behaviour, accessibility, motion, and the AI-design tells that make a page look like every other generated page. Needs no design system or product brief to start, and sizes the pass to the project, from a kata to a SaaS. `/ui-craft [quick\|pass\|audit\|slop\|tokens] [path]`. |
+| [`rust-idioms/`](rust-idioms/) | Review Rust for idiomatic style and for panics, lossy `as` casts and dropped errors. No `unwrap()` or `expect()` anywhere, tests included. Also covers ownership, newtypes and enums, iterators, async on tokio, and the workspace lint block. Runs fmt, clippy and tests first. `/rust-idioms [path\|--diff]`. |
+| [`go-idioms/`](go-idioms/) | Review Go for idiomatic style and for ignored errors, leaked goroutines, missing timeouts and nil traps. Also covers `%w` and `errors.Is`, context, small consumer-side interfaces, naming, table-driven tests and the modern standard library allowed by the `go.mod` version. Runs gofmt, vet and `-race` tests first. `/go-idioms [path\|--diff]`. |
 
 #### `ui-craft` — the relaxed design pass
 
@@ -191,6 +193,24 @@ report-first model, a `scripts/scan.sh` pre-filter, and `sec-sweep`-compatible f
 Each scanner is high-recall and needs only bash and grep. When `zizmor`, `trivy`, `checkov`,
 `hadolint`, `kube-linter`, MobSF or `mcp-scan` are installed, the skills run them too and say which
 ran.
+
+#### `rust-idioms`, `go-idioms` — code a reviewer would send back
+
+The security skills look for exploitable code. These two look for code that works today and
+breaks later: a panic on input, an error dropped on the floor, a goroutine nobody waits for, a cast
+that truncates. Then they look for code that fights the language.
+
+```
+/rust-idioms           Rust: panics, casts, errors, ownership, types, async, lints
+/go-idioms             Go: errors, Must, context, goroutines, nil, HTTP timeouts, naming
+```
+
+Both run the language's own tools first (`cargo fmt`/`clippy`/`test`, `gofmt`/`go vet`/
+`go test -race`) and point at the lint name rather than restating a warning. Each catalog entry has
+an ID, a level (must fix, should fix, nit), the idiomatic form and the reason. `rust-idioms` treats
+`unwrap()` and `expect()` as findings everywhere, tests included, and checks the workspace against
+the standard lint block. `go-idioms` only suggests standard-library features that the `go` line in
+`go.mod` allows.
 
 ### Command-based projects
 

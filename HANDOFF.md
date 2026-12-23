@@ -30,6 +30,10 @@ repo (the user chose one repo over per-skill repos). Two things live here today:
 - **Installed:** `owasp` is symlinked into `~/.claude/skills` via `./install.sh`. Smoke-tested:
   `scan.sh` correctly flags Python/Node/Go fixtures and ignores parameterized SQL.
 
+- `rust-idioms/` and `go-idioms/`: code-quality reviews for the two backend languages in the
+  Algorisys stack. Same report-first model and `scan.sh` plumbing as the security skills. Verify:
+  `bash -n */scripts/scan.sh`, then run each scanner on a scratch file with known smells.
+
 ## Key decisions already made (do not re-litigate)
 
 1. **One monorepo**, not per-skill repos.
@@ -105,7 +109,7 @@ scripts/scan.sh --diff           # changed files only (needs a git repo)
 ## Next steps / open ideas (none are blocking)
 
 - **If git not yet initialized:** `cd /home/rajesh/lab/skills && git init -b main && git add -A &&
-  git commit` (commit message footer convention: end with the Co-Authored-By line). No remote
+  git commit` (no Co-Authored-By or other AI attribution lines in commit messages). No remote
   unless the user asks; if pushing, make it **private** (KYC domain content).
 - Run `./install.sh` to symlink `owasp` into `~/.claude/skills`, then try `/owasp` in a repo.
 - Possible future work (only if user asks):
